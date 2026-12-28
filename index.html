@@ -1559,7 +1559,7 @@
   const TOURNAMENT_CHARTS = {
     t1: {
       id: 't1', tier: 1, badge: '六段', tournamentName: '段位認定 六段',
-      title: 'pikosuke', level: 8.0, bpm: 150,
+      title: 'pikosuke', level: 7.9, bpm: 150,
       densityOverride: { 1: 46, 2: 38, 3: 44, 4: 40, 5: 44, 6: 39, 7: 47 },
       rivals: ['DJ KIRA（72% 敗退）', 'DJ WATARU（77% 惜敗）', 'DJ MIO（68% 敗退）'],
       chart: [
@@ -1583,7 +1583,7 @@
     },
     t2: {
       id: 't2', tier: 2, badge: '七段', tournamentName: '段位認定 七段',
-      title: 'THE PIKORI', level: 9.6, bpm: 150,
+      title: 'THE PIKORI', level: 9.4, bpm: 150,
       densityOverride: { 1: 59, 2: 46, 3: 53, 4: 50, 5: 54, 6: 54, 7: 52 },
       rivals: ['前年準優勝 DJ HAYATO（79% 敗退）', '関西の雄 DJ KUU（76% 敗退）', '期待の若手 DJ NOA（73% 敗退）'],
       chart: [
@@ -1607,9 +1607,9 @@
     },
     t3: {
       id: 't3', tier: 3, badge: '九段', tournamentName: '段位認定 九段',
-      title: 'PIKORIBI', level: 11.0, bpm: 188,
+      title: 'PIKORIBI', level: 10.7, bpm: 188,
       densityOverride: { 1: 73, 2: 67, 3: 72, 4: 79, 5: 75, 6: 66, 7: 57 },
-      rivals: ['同時押しの鬼 DJ SHO（78% 不合格）', 'ベテラン職人 DJ AKIRA（75% 不合格）', '関東筆頭 DJ RUKA（71% 不合格）'],
+      rivals: ['階段の鬼 DJ SHO（78% 不合格）', 'ベテラン職人 DJ AKIRA（75% 不合格）', '関東筆頭 DJ RUKA（71% 不合格）'],
       chart: [
         '12467,,,,,,,,,,,35,,,,,',
         '35,,,,,,,,,,,35,,,,,',
@@ -1631,7 +1631,7 @@
     },
     t4: {
       id: 't4', tier: 4, badge: '十段', tournamentName: '段位認定 十段',
-      title: 'pikoful lovely', level: 12.2, bpm: 180,
+      title: 'pikoful lovely', level: 11.9, bpm: 180,
       densityOverride: { 1: 82, 2: 75, 3: 85, 4: 72, 5: 83, 6: 75, 7: 74 },
       rivals: ['前年覇者 DJ ZERO（79% 敗退）', '伝説の右手 DJ KAISER（76% 敗退）', '新世代の怪物 DJ LUNA（74% 敗退）'],
       chart: [
@@ -1651,6 +1651,23 @@
         '246,,,,135,,,,26,,,,57,,,,',
         '157,23,156,23,157,23,156,23,57,3,56,3,57,3,56,3,',
         '17,35,17,35,17,35,17,35,1,2,3,4,5,7,6,41,'
+      ].join('\n')
+    },
+    t5: {
+      id: 't5', tier: 5, badge: '皆伝', tournamentName: '段位認定 皆伝',
+      title: 'pi冥ko', level: 13.1, bpm: 222,
+      densityOverride: { 1: 90, 2: 100, 3: 91, 4: 86, 5: 90, 6: 99, 7: 98 },
+      rivals: ['伝説の皆伝 DJ K.A.I（82% 合格）', '孤高の片手神 DJ OMEGA（76% 不合格）', '異次元の右手 DJ VORTEX（71% 不合格）'],
+      chart: [
+        '12,24,35,26,2,27,35,2,36,25,2,37,3,27,26,35,',
+        '124,2,35,26,2,27,34,2,135,2,26,37,3,27,25,3,',
+        '124,2,35,26,2,26,35,2,134,2,25,36,3,27,25,3,',
+        '124,25,13,26,2,27,135,2,134,25,12,36,3,27,125,3,',
+        '124,25,3,26,12,27,35,2,134,25,2,36,13,27,25,3,',
+        '125,3,146,37,125,3,146,37,145,3,126,47,145,3,125,37,',
+        '14,35,16,37,16,37,16,35,16,35,16,37,16,37,16,25,',
+        '14,2,3,4,5,6,7,6,1,2,3,4,5,6,7,6,',
+        '1,2,3,4,5,6,7,6,17,2,3,4,5,6,7,6,'
       ].join('\n')
     }
   };
@@ -2011,6 +2028,7 @@
     const wsIdx = getAbilityTierIndex(t, 'wall_stuck');
     if (btIdx >= 0) p += ABILITY_FAMILIES.breakthrough.upAdd[btIdx];
     if (wsIdx >= 0) p += ABILITY_FAMILIES.wall_stuck.upAdd[wsIdx];
+    if (Array.isArray(t.backgrounds) && t.backgrounds.includes('几帳面')) p += 0.015;
     return clamp(p, 0.03, 0.98);
   }
   function applyStatGainWithGate(t, curVal, delta, minVal, rng = Math.random, extraAdd = 0) {
@@ -2063,29 +2081,44 @@
   const TIER_ORDER = ['E', 'D', 'C', 'B', 'A', 'AA', 'AAA'];
   const MAX_TIER_IDX = TIER_ORDER.length - 1;
   const ABILITY_FAMILIES = {
-    // Blue (pos, 9 families)
+    // Blue (pos, 14 families)
     rhythm:        { label: 'リズム感◎',     type: 'pos', opposite: 'tone_deaf',     exPct: [0.002,0.004,0.007,0.010,0.015,0.021,0.028], pgBonus: [0.005,0.01,0.015,0.02,0.03,0.038,0.048], descs: ['EX+0.2%','EX+0.4%','EX+0.7%','EX+1.0%','EX+1.5%','EX+2.1%','EX+2.8%'] },
     mastery_up:    { label: '指押しセンス◎', type: 'pos', opposite: 'slow_learner',  mult: [1.015,1.03,1.05,1.075,1.105,1.14,1.19],    descs: ['熟練×1.015','熟練×1.03','熟練×1.05','熟練×1.075','熟練×1.105','熟練×1.14','熟練×1.19'] },
-    hokuto_up:     { label: '北斗センス◎',   type: 'pos', opposite: null,            mult: [1.015,1.03,1.05,1.075,1.105,1.14,1.19],    descs: ['北斗×1.015','北斗×1.03','北斗×1.05','北斗×1.075','北斗×1.105','北斗×1.14','北斗×1.19'] },
+    hokuto_up:     { label: '北斗センス◎',   type: 'pos', opposite: 'hokuto_poor',   mult: [1.015,1.03,1.05,1.075,1.105,1.14,1.19],    descs: ['北斗×1.015','北斗×1.03','北斗×1.05','北斗×1.075','北斗×1.105','北斗×1.14','北斗×1.19'] },
     reading_up:    { label: '動体視力◎',     type: 'pos', opposite: null,            mult: [1.02,1.04,1.06,1.09,1.12,1.16,1.21],       descs: ['認識×1.02','認識×1.04','認識×1.06','認識×1.09','認識×1.12','認識×1.16','認識×1.21'] },
     form_up:       { label: '脱力センス◎',   type: 'pos', opposite: null,            mult: [1.02,1.04,1.065,1.095,1.13,1.17,1.22],     descs: ['フォーム×1.02','フォーム×1.04','フォーム×1.065','フォーム×1.095','フォーム×1.13','フォーム×1.17','フォーム×1.22'] },
     unlock_up:     { label: '運指ひらめき◎', type: 'pos', opposite: null,            bonus: [0.01,0.02,0.03,0.045,0.065,0.09,0.12],    descs: ['新運指+1%','新運指+2%','新運指+3%','新運指+4.5%','新運指+6.5%','新運指+9%','新運指+12%'] },
     tendon_resist: { label: '手首の頑丈さ◎', type: 'pos', opposite: 'tendon_weak',   onsetMult: [0.96,0.92,0.87,0.81,0.74,0.66,0.56], injMult: [0.97,0.94,0.90,0.86,0.81,0.76,0.70], descs: ['腱鞘炎×0.96','腱鞘炎×0.92','腱鞘炎×0.87','腱鞘炎×0.81','腱鞘炎×0.74','腱鞘炎×0.66','腱鞘炎×0.56'] },
     clutch:        { label: '大舞台◎',       type: 'pos', opposite: 'stage_fright',  missMult: [0.985,0.97,0.95,0.925,0.895,0.86,0.81],  descs: ['段位ミス×0.985','段位ミス×0.97','段位ミス×0.95','段位ミス×0.925','段位ミス×0.895','段位ミス×0.86','段位ミス×0.81'] },
     breakthrough:  { label: '突破力◎',       type: 'pos', opposite: 'wall_stuck',    upAdd: [0.015,0.03,0.045,0.065,0.09,0.12,0.15],    descs: ['昇格+1.5%','昇格+3%','昇格+4.5%','昇格+6.5%','昇格+9%','昇格+12%','昇格+15%'] },
-    // Red (neg, 6 families — index 6 AAA inverts to light positive ★, never initial!)
+    rest_master:   { label: '休養上手◎',     type: 'pos', opposite: 'rest_poor',     recMult: [1.02,1.04,1.07,1.10,1.14,1.18,1.23],       descs: ['回復×1.02','回復×1.04','回復×1.07','回復×1.10','回復×1.14','回復×1.18','回復×1.23'] },
+    dan_recovery:  { label: 'ゲージ回復◎',   type: 'pos', opposite: 'dan_drain',     gainMult: [1.02,1.04,1.065,1.09,1.12,1.16,1.20],      descs: ['回復量×1.02','回復量×1.04','回復量×1.065','回復量×1.09','回復量×1.12','回復量×1.16','回復量×1.20'] },
+    guts_guard:    { label: '底力◎',         type: 'pos', opposite: 'choke_low',     lowDropMult: [0.98,0.96,0.935,0.91,0.88,0.85,0.81],   descs: ['低ゲージ×0.98','低ゲージ×0.96','低ゲージ×0.935','低ゲージ×0.91','低ゲージ×0.88','低ゲージ×0.85','低ゲージ×0.81'] },
+    home_pro:      { label: '宅トレ名人◎',   type: 'pos', opposite: null,            homeMult: [1.02,1.04,1.06,1.085,1.11,1.14,1.18], redClearAdd: [0.005,0.01,0.015,0.02,0.028,0.036,0.045], descs: ['家×1.02/消去+0.5%','家×1.04/消去+1%','家×1.06/消去+1.5%','家×1.085/消去+2%','家×1.11/消去+2.8%','家×1.14/消去+3.6%','家×1.18/消去+4.5%'] },
+    slump_resist:  { label: 'メンタル◎',     type: 'pos', opposite: 'slump_prone',   slumpMult: [0.92,0.84,0.76,0.68,0.58,0.48,0.35], awakenAdd: [0.01,0.02,0.03,0.045,0.06,0.08,0.10], descs: ['スランプ×0.92','スランプ×0.84','スランプ×0.76','スランプ×0.68','スランプ×0.58','スランプ×0.48','スランプ×0.35'] },
+    // Red (neg, 11 families — index 6 AAA inverts to light positive ★, never initial!)
     tone_deaf:     { label: 'リズム感×',     type: 'neg', opposite: 'rhythm',        exPct: [-0.002,-0.004,-0.007,-0.010,-0.015,-0.020,0.006], pgBonus: [-0.005,-0.01,-0.015,-0.02,-0.028,-0.036,0.01], descs: ['EX-0.2%','EX-0.4%','EX-0.7%','EX-1.0%','EX-1.5%','EX-2.0%','克服! EX+0.6%'] },
     tendon_weak:   { label: '手首の頑丈さ×', type: 'neg', opposite: 'tendon_resist', onsetMult: [1.04,1.08,1.13,1.19,1.26,1.35,0.92], injMult: [1.02,1.05,1.08,1.12,1.16,1.22,0.95], descs: ['腱鞘炎×1.04','腱鞘炎×1.08','腱鞘炎×1.13','腱鞘炎×1.19','腱鞘炎×1.26','腱鞘炎×1.35','克服! 腱鞘炎×0.92'] },
     stage_fright:  { label: '大舞台×',       type: 'neg', opposite: 'clutch',        missAdd: [0.003,0.006,0.010,0.014,0.020,0.026,0], missMult: [1,1,1,1,1,1,0.95], pgBonus: [-0.005,-0.01,-0.015,-0.02,-0.026,-0.032,0.01], descs: ['段位ミス+0.3%','段位ミス+0.6%','段位ミス+1.0%','段位ミス+1.4%','段位ミス+2.0%','段位ミス+2.6%','克服! 段位ミス×0.95'] },
     fatigue_prone: { label: '疲れやすさ×',   type: 'neg', opposite: null,            fatMult: [1.02,1.04,1.06,1.09,1.12,1.16,0.95],       descs: ['疲労×1.02','疲労×1.04','疲労×1.06','疲労×1.09','疲労×1.12','疲労×1.16','克服! 疲労×0.95'] },
     slow_learner:  { label: '指押しセンス×', type: 'neg', opposite: 'mastery_up',    mult: [0.985,0.97,0.95,0.925,0.90,0.87,1.04],     descs: ['熟練×0.985','熟練×0.97','熟練×0.95','熟練×0.925','熟練×0.90','熟練×0.87','克服! 熟練×1.04'] },
     wall_stuck:    { label: '伸び悩み×',     type: 'neg', opposite: 'breakthrough',  upAdd: [-0.015,-0.03,-0.045,-0.065,-0.085,-0.11,0.04], descs: ['昇格-1.5%','昇格-3%','昇格-4.5%','昇格-6.5%','昇格-8.5%','昇格-11%','克服! 昇格+4%'] },
-    // Yellow (var, 5 families — luck-based +/-)
-    gambler:       { label: 'ギャンブラー◇', type: 'var', opposite: null,            hi: [1.04,1.07,1.11,1.15,1.20,1.26,1.34], lo: [0.96,0.93,0.89,0.85,0.80,0.74,0.66], descs: ['練習×1.04/×0.96','練習×1.07/×0.93','練習×1.11/×0.89','練習×1.15/×0.85','練習×1.20/×0.80','練習×1.26/×0.74','練習×1.34/×0.66'] },
-    moody:         { label: 'ムラっ気◇',     type: 'var', opposite: null,            upMult: [0.97,0.94,0.91,0.87,0.83,0.78,0.72], dnAdd: [0.005,0.010,0.015,0.021,0.028,0.035,0.042], pgSwing: [0.01,0.015,0.02,0.025,0.032,0.04,0.05], descs: ['段位×0.97/+0.5%','段位×0.94/+1%','段位×0.91/+1.5%','段位×0.87/+2.1%','段位×0.83/+2.8%','段位×0.78/+3.5%','段位×0.72/+4.2%'] },
-    wild_card:     { label: 'お祭り男◇',     type: 'var', opposite: null,            hi: [1.06,1.12,1.18,1.25,1.34,1.44,1.56], lo: [0.94,0.88,0.82,0.75,0.67,0.58,0.48], descs: ['休養×1.06/×0.94','休養×1.12/×0.88','休養×1.18/×0.82','休養×1.25/×0.75','休養×1.34/×0.67','休養×1.44/×0.58','休養×1.56/×0.48'] },
-    arcade_freak:  { label: 'ゲーセン中毒◇', type: 'var', opposite: null,            arcMult: [1.02,1.05,1.08,1.12,1.16,1.21,1.26], arcFat: [1.02,1.04,1.06,1.09,1.12,1.15,1.18], homeMult: [0.99,0.98,0.96,0.94,0.92,0.90,0.88], descs: ['ゲーセン×1.02/疲+2%','ゲーセン×1.05/疲+4%','ゲーセン×1.08/疲+6%','ゲーセン×1.12/疲+9%','ゲーセン×1.16/疲+12%','ゲーセン×1.21/疲+15%','ゲーセン×1.26/疲+18%'] },
-    night_owl:     { label: '夜型◇',         type: 'var', opposite: null,            readMult: [1.03,1.06,1.09,1.13,1.18,1.23,1.30], fatAdd: [1,1,2,2,3,3,4], descs: ['50%: 認識×1.03/疲+1','50%: 認識×1.06/疲+1','50%: 認識×1.09/疲+2','50%: 認識×1.13/疲+2','50%: 認識×1.18/疲+3','50%: 認識×1.23/疲+3','50%: 認識×1.30/疲+4'] }
+    rest_poor:     { label: '寝つきが悪い×', type: 'neg', opposite: 'rest_master',   recMult: [0.98,0.96,0.935,0.91,0.88,0.85,1.06],      descs: ['回復×0.98','回復×0.96','回復×0.935','回復×0.91','回復×0.88','回復×0.85','克服! 回復×1.06'] },
+    dan_drain:     { label: 'ゲージ回復×',   type: 'neg', opposite: 'dan_recovery',  gainMult: [0.98,0.96,0.935,0.91,0.88,0.85,1.05],     descs: ['回復量×0.98','回復量×0.96','回復量×0.935','回復量×0.91','回復量×0.88','回復量×0.85','克服! 回復量×1.05'] },
+    choke_low:     { label: '底力×',         type: 'neg', opposite: 'guts_guard',    lowDropMult: [1.02,1.04,1.065,1.09,1.12,1.15,0.94],  descs: ['低ゲージ×1.02','低ゲージ×1.04','低ゲージ×1.065','低ゲージ×1.09','低ゲージ×1.12','低ゲージ×1.15','克服! 低ゲージ×0.94'] },
+    slump_prone:   { label: 'メンタル×',     type: 'neg', opposite: 'slump_resist',  slumpMult: [1.08,1.16,1.25,1.36,1.48,1.62,0.85],    descs: ['スランプ×1.08','スランプ×1.16','スランプ×1.25','スランプ×1.36','スランプ×1.48','スランプ×1.62','克服! スランプ×0.85'] },
+    hokuto_poor:   { label: '北斗センス×',   type: 'neg', opposite: 'hokuto_up',     mult: [0.985,0.97,0.95,0.925,0.90,0.87,1.04],     descs: ['北斗×0.985','北斗×0.97','北斗×0.95','北斗×0.925','北斗×0.90','北斗×0.87','克服! 北斗×1.04'] },
+    // Yellow (var, 10 families — luck-based +/-)
+    gambler:          { label: 'ギャンブラー◇', type: 'var', opposite: null,         hi: [1.04,1.07,1.11,1.15,1.20,1.26,1.34], lo: [0.96,0.93,0.89,0.85,0.80,0.74,0.66], descs: ['練習×1.04/×0.96','練習×1.07/×0.93','練習×1.11/×0.89','練習×1.15/×0.85','練習×1.20/×0.80','練習×1.26/×0.74','練習×1.34/×0.66'] },
+    moody:            { label: 'ムラっ気◇',     type: 'var', opposite: null,         upMult: [0.97,0.94,0.91,0.87,0.83,0.78,0.72], dnAdd: [0.005,0.010,0.015,0.021,0.028,0.035,0.042], pgSwing: [0.01,0.015,0.02,0.025,0.032,0.04,0.05], descs: ['段位×0.97/+0.5%','段位×0.94/+1%','段位×0.91/+1.5%','段位×0.87/+2.1%','段位×0.83/+2.8%','段位×0.78/+3.5%','段位×0.72/+4.2%'] },
+    wild_card:        { label: 'お祭り男◇',     type: 'var', opposite: null,         hi: [1.06,1.12,1.18,1.25,1.34,1.44,1.56], lo: [0.94,0.88,0.82,0.75,0.67,0.58,0.48], descs: ['休養×1.06/×0.94','休養×1.12/×0.88','休養×1.18/×0.82','休養×1.25/×0.75','休養×1.34/×0.67','休養×1.44/×0.58','休養×1.56/×0.48'] },
+    arcade_freak:     { label: 'ゲーセン中毒◇', type: 'var', opposite: null,         arcMult: [1.02,1.05,1.08,1.12,1.16,1.21,1.26], arcFat: [1.02,1.04,1.06,1.09,1.12,1.15,1.18], homeMult: [0.99,0.98,0.96,0.94,0.92,0.90,0.88], descs: ['ゲーセン×1.02/疲+2%','ゲーセン×1.05/疲+4%','ゲーセン×1.08/疲+6%','ゲーセン×1.12/疲+9%','ゲーセン×1.16/疲+12%','ゲーセン×1.21/疲+15%','ゲーセン×1.26/疲+18%'] },
+    night_owl:        { label: '夜型◇',         type: 'var', opposite: null,         readMult: [1.03,1.06,1.09,1.13,1.18,1.23,1.30], fatAdd: [1,1,2,2,3,3,4], descs: ['50%: 認識×1.03/疲+1','50%: 認識×1.06/疲+1','50%: 認識×1.09/疲+2','50%: 認識×1.13/疲+2','50%: 認識×1.18/疲+3','50%: 認識×1.23/疲+3','50%: 認識×1.30/疲+4'] },
+    all_or_nothing:   { label: '一発屋◇',       type: 'var', opposite: null,         pgSwing: [0.015,0.025,0.035,0.048,0.06,0.075,0.09], gainSwing: [0.03,0.05,0.07,0.10,0.13,0.16,0.20], descs: ['段位PG・回復±振れ','段位PG・回復±振れ','段位PG・回復±振れ','段位PG・回復±振れ','段位PG・回復±振れ','段位PG・回復±振れ','段位PG・回復±振れ'] },
+    homebody:         { label: 'インドア派◇',   type: 'var', opposite: null,         homeMult: [1.02,1.05,1.08,1.11,1.15,1.19,1.24], arcMult: [0.98,0.96,0.94,0.92,0.89,0.86,0.83], descs: ['家×1.02/ゲ×0.98','家×1.05/ゲ×0.96','家×1.08/ゲ×0.94','家×1.11/ゲ×0.92','家×1.15/ゲ×0.89','家×1.19/ゲ×0.86','家×1.24/ゲ×0.83'] },
+    glass_cannon:     { label: '諸刃の剣◇',     type: 'var', opposite: null,         growMult: [1.02,1.04,1.07,1.10,1.13,1.17,1.22], fatMult: [1.02,1.04,1.06,1.09,1.12,1.15,1.18], descs: ['成長×1.02/疲+2%','成長×1.04/疲+4%','成長×1.07/疲+6%','成長×1.10/疲+9%','成長×1.13/疲+12%','成長×1.17/疲+15%','成長×1.22/疲+18%'] },
+    late_bloomer_var: { label: '尻上がり◇',     type: 'var', opposite: null,         earlyMult: [0.98,0.97,0.95,0.93,0.91,0.89,0.86], lateMult: [1.03,1.06,1.09,1.13,1.17,1.22,1.28], descs: ['前半×0.98/後半×1.03','前半×0.97/後半×1.06','前半×0.95/後半×1.09','前半×0.93/後半×1.13','前半×0.91/後半×1.17','前半×0.89/後半×1.22','前半×0.86/後半×1.28'] },
+    high_speed_mania: { label: 'ハイスピ狂◇',   type: 'var', opposite: null,         readMult: [1.02,1.04,1.07,1.10,1.14,1.18,1.23], formMult: [0.98,0.96,0.94,0.91,0.88,0.85,0.81], descs: ['認識×1.02/形×0.98','認識×1.04/形×0.96','認識×1.07/形×0.94','認識×1.10/形×0.91','認識×1.14/形×0.88','認識×1.18/形×0.85','認識×1.23/形×0.81'] }
   };
   const ABILITY_DEFS = {};
   for (const [fam, fdef] of Object.entries(ABILITY_FAMILIES)) {
@@ -2193,6 +2226,27 @@
     const pick = cands[Math.floor(rng() * cands.length)];
     return grantOrUpgradeAbility(t, pick.family, TIER_ORDER[pick.tierIndex + 1]);
   }
+  function upgradeDistinctAbilities(t, allowedTypes, count, rng = Math.random) {
+    const cands = [];
+    for (const raw of (t.abilities || [])) {
+      const p = parseAbilityId(raw);
+      if (!p || p.tierIndex >= MAX_TIER_IDX) continue;
+      if (allowedTypes && !allowedTypes.includes(ABILITY_FAMILIES[p.family].type)) continue;
+      cands.push(p);
+    }
+    if (!cands.length) return [];
+    for (let i = cands.length - 1; i > 0; i--) {
+      const j = Math.floor(rng() * (i + 1));
+      const tmp = cands[i]; cands[i] = cands[j]; cands[j] = tmp;
+    }
+    const picks = cands.slice(0, Math.min(count, cands.length));
+    const msgs = [];
+    for (const p of picks) {
+      const m = grantOrUpgradeAbility(t, p.family, TIER_ORDER[p.tierIndex + 1]);
+      if (m) msgs.push(m);
+    }
+    return msgs;
+  }
   function removeRandomRedAbility(t, rng = Math.random) {
     if (!t || !Array.isArray(t.abilities)) return null;
     // Remove ONLY un-overcome Red abilities (E..AA); NEVER remove overcome AAA (★)!
@@ -2209,7 +2263,10 @@
     return chosen.def ? chosen.def.label : chosen.p.id;
   }
 
-  const BACKGROUNDS = ['元ピアニスト', '他音ゲーマー', '若者', '元音ゲーランカー', '書道家', 'ゲーセン店員', '体育会系', '研究家', '酒好き'];
+  const BACKGROUNDS = [
+    '元ピアニスト', '他音ゲーマー', '若者', '元音ゲーランカー', '書道家', 'ゲーセン店員', '体育会系', '研究家', '酒好き',
+    'タイピング勢', '元吹奏楽部', '早起き習慣', '手先が器用', '集中力の鬼', 'ストレッチ好き', 'リズム隊出身', '自宅環境勢', '勝負師気質', '几帳面'
+  ];
 
   const GAME_TIPS = [
     '全32週・8週ごとに段位認定（六段・七段・九段・十段）が待っている！',
@@ -2232,7 +2289,10 @@
     '「体育会系」は練習の疲労が少なく、休養でよく回復するらしい。',
     '「研究家」は新運指を思いつきやすく、研究テーマが伸びるらしい。',
     '「酒好き」はゲーセンや外出時の飲み会イベントが起こりやすいらしい。',
-    '背景（白アイコン）は6％の確率で全9種から1つだけ持っていることがある。',
+    '背景（白アイコン）は11％の確率で全19種から1つだけ持っていることがある。',
+    '「タイピング勢」「手先が器用」「リズム隊出身」などは少しだけ得意分野に補正があるらしい。',
+    '「早起き習慣」「ストレッチ好き」「自宅環境勢」は休養や家練習でじわりと効いてくるらしい。',
+    '「元吹奏楽部」「集中力の鬼」「勝負師気質」「几帳面」は本番や成長をさりげなく後押ししてくれるらしい。',
     '特殊能力の記号は ◎＝良い / ×＝悪い / ◇＝運しだい。すべて E〜AAA の7段階！',
     '「リズム感◎」はランクが上がるごとに約0.2〜2.8%の範囲でEXスコアが伸びるらしい。',
     '「リズム感×」はEXスコアが下がるが、AAA（★）まで克服すると逆にプラスになるらしい。',
@@ -2250,9 +2310,15 @@
     '「お祭り男◇」は休養時の疲労回復が振れ幅大きめになるらしい。',
     '「ゲーセン中毒◇」はゲーセンで伸びやすく疲れやすい代わりに家練習が少し落ちるらしい。',
     '「夜型◇」は50%で認識力が伸びやすくなり、少しだけ疲労が増えるらしい。',
+    '「休養上手◎」は休養・気分転換の回復が上がり、「寝つきが悪い×」は下がるらしい。',
+    '「ゲージ回復◎」は段位ゲージが回復しやすく、「ゲージ回復×」は少し重くなるらしい。',
+    '「底力◎」は段位30%以下の減少が減り、「宅トレ名人◎」は家練習＆赤特消去に強いらしい。',
+    '「一発屋◇」「インドア派◇」「諸刃の剣◇」「尻上がり◇」「ハイスピ狂◇」は一長一短らしい。',
     '怪しい研究者「Dr.マイクロスイッチ」は危険だが大当たりもあるらしい。',
     '気分転換や休養中に、ごく稀にとんでもない珍事件が起きることがある。',
-    '実はキャラごとに「早熟／普通／晩成／大器晩成」の成長タイプが隠れているらしい。'
+    '実はキャラごとに「早熟／普通／晩成／大器晩成」の成長タイプが隠れているらしい。',
+    'ゲーセンに行きすぎは疲れが溜まりやすくなるようだ。',
+    '家の練習ばかりだと体力が落ちるようだ。'
   ];
 
   const DJ_NAMES = ['DJ SORA','DJ REN','DJ YUKI','DJ KOMA','DJ HINA','DJ RIKU','DJ TORA','DJ MIKA','DJ KENTO','DJ AOI','DJ SHIN','DJ HARU','DJ NAOKI','DJ RINA','DJ KOU','DJ YUTO','DJ REI','DJ TAKA'];
@@ -2280,6 +2346,7 @@
     { id: 't2', label: `七段 ${TOURNAMENT_CHARTS.t2.title} ☆${TOURNAMENT_CHARTS.t2.level}`, bpm: TOURNAMENT_CHARTS.t2.bpm, level: TOURNAMENT_CHARTS.t2.level, chart: TOURNAMENT_CHARTS.t2.chart, densityOverride: TOURNAMENT_CHARTS.t2.densityOverride },
     { id: 't3', label: `九段 ${TOURNAMENT_CHARTS.t3.title} ☆${TOURNAMENT_CHARTS.t3.level}`, bpm: TOURNAMENT_CHARTS.t3.bpm, level: TOURNAMENT_CHARTS.t3.level, chart: TOURNAMENT_CHARTS.t3.chart, densityOverride: TOURNAMENT_CHARTS.t3.densityOverride },
     { id: 't4', label: `十段 ${TOURNAMENT_CHARTS.t4.title} ☆${TOURNAMENT_CHARTS.t4.level}`, bpm: TOURNAMENT_CHARTS.t4.bpm, level: TOURNAMENT_CHARTS.t4.level, chart: TOURNAMENT_CHARTS.t4.chart, densityOverride: TOURNAMENT_CHARTS.t4.densityOverride },
+    { id: 't5', label: `皆伝 ${TOURNAMENT_CHARTS.t5.title} ☆${TOURNAMENT_CHARTS.t5.level}`, bpm: TOURNAMENT_CHARTS.t5.bpm, level: TOURNAMENT_CHARTS.t5.level, chart: TOURNAMENT_CHARTS.t5.chart, densityOverride: TOURNAMENT_CHARTS.t5.densityOverride },
     { id: 'hokuto', label: '階段＆北斗練習 ☆8.5', bpm: 160, level: 8.5, chart: ['6,5,6,5,3,2,1,2,4,5,6,5,7,6,5,4,','1,2,3,4,5,6,7,6,5,4,3,2,1,3,5,7,','5,6,24,5,6,24,13,4,7,6,5,4,3,2,1,,','24,56,24,56,13,46,57,46,35,24,13,5,6,5,4,2,'].join('\n'), densityOverride: null },
     { id: 'insane', label: '片手発狂テスト ☆11.5', bpm: 185, level: 11.5, chart: ['123,4,56,7,13,24,57,46,1,3,5,7,6,4,2,1,','147,246,357,135,24,56,13,4,6,5,7,6,5,4,3,2,','1,4,2,6,5,3,7,4,6,5,24,56,123,4,5,6,','13,24,35,46,57,6,5,4,3,2,1,1357,,,,,' ].join('\n'), densityOverride: null }
   ];
@@ -2323,6 +2390,8 @@
     if (c === '腱鞘炎') return Boolean(t.tendonitis);
     if (c === '腱鞘炎なし') return !t.tendonitis;
     if (c === '腱鞘炎歴なし') return !t.everHadTendonitis;
+    if (c === 'ゲーセン恋しい') return (((t.homeCount || 0) - (t.arcadeCount || 0)) / 10) >= 3;
+    if (c === '家練習恋しい') return (((t.arcadeCount || 0) - (t.homeCount || 0)) / 10) >= 3;
     if (c === '赤特あり') return (t.abilities || []).some(a => { const p = parseAbilityId(a); return p && p.tierIndex < MAX_TIER_IDX && ABILITY_FAMILIES[p.family].type === 'neg'; });
     if (c === '強化可能特能あり') return (t.abilities || []).some(a => { const p = parseAbilityId(a); return p && p.tierIndex < MAX_TIER_IDX; });
     if (c.startsWith('特能あり:')) {
@@ -2469,7 +2538,16 @@
     if (r.promoted && rankUps) rankUps.push(`認識 ${r.promoted.from}→${r.promoted.to}`);
     return r.promoted;
   }
-  function addFatigue(t, d) { t.fatigue = clamp(Math.round(t.fatigue + d), 0, 100); }
+  function addFatigue(t, d) {
+    let adj = d;
+    if (d > 0 && t) {
+      const biasDiff = Math.abs((t.arcadeCount || 0) - (t.homeCount || 0));
+      adj += biasDiff / 10;
+    }
+    const actual = Math.round(adj);
+    t.fatigue = clamp(Math.round(t.fatigue + actual), 0, 100);
+    return actual;
+  }
 
   // =========================================================================
   // 3. Trainee Generator, Solver, Density & Performance Simulation
@@ -2485,8 +2563,8 @@
     const pick = arr => arr[Math.floor(rng() * arr.length)];
     const rand = (lo, hi) => lo + rng() * (hi - lo);
 
-    // Single non-overlapping background roll: 6% chance -> pick 1 uniformly (includes 酒好き)
-    const backgrounds = rng() < 0.06 ? [pick(BACKGROUNDS)] : [];
+    // Single non-overlapping background roll: 11% chance -> pick 1 uniformly (includes 酒好き)
+    const backgrounds = rng() < 0.11 ? [pick(BACKGROUNDS)] : [];
     const hiddenAlcoholic = backgrounds.includes('酒好き');
     const hiddenFingerAffinity = generateFingerAffinity(rng);
 
@@ -2494,9 +2572,9 @@
     const isOtherGame = backgrounds.includes('他音ゲーマー');
     const isRanker = backgrounds.includes('元音ゲーランカー');
     const isCalligrapher = backgrounds.includes('書道家');
-    const pBonus = isPianist ? 8 : 0;
-    const hBonus = isRanker ? 8 : 0;
-    const fBonus = isCalligrapher ? 14 : isRanker ? 8 : 0;
+    const pBonus = (isPianist ? 8 : 0) + (backgrounds.includes('タイピング勢') ? 3 : 0) + (backgrounds.includes('手先が器用') ? 2 : 0);
+    const hBonus = (isRanker ? 8 : 0) + (backgrounds.includes('リズム隊出身') ? 3 : 0);
+    const fBonus = (isCalligrapher ? 14 : isRanker ? 8 : 0) + (backgrounds.includes('手先が器用') ? 3 : 0);
     const mastery = {
       '0-1': Math.round(rand(24, 33) + pBonus), '1-2': Math.round(rand(24, 33) + pBonus),
       '0-3': Math.round(rand(21, 30) + pBonus), '1-3': Math.round(rand(21, 30) + pBonus),
@@ -2535,6 +2613,22 @@
     if (rng() < 0.009) grantOrUpgradeAbility(tempT, 'wild_card', rollInitTier());
     if (rng() < 0.009) grantOrUpgradeAbility(tempT, 'arcade_freak', rollInitTier());
     if (rng() < 0.009) grantOrUpgradeAbility(tempT, 'night_owl', rollInitTier());
+    // Additional 15 families (5 Blue / 5 Red / 5 Yellow) — rare & E~C only
+    if (rng() < 0.006) grantOrUpgradeAbility(tempT, 'rest_master', rollInitTier());
+    if (rng() < 0.006) grantOrUpgradeAbility(tempT, 'dan_recovery', rollInitTier());
+    if (rng() < 0.006) grantOrUpgradeAbility(tempT, 'guts_guard', rollInitTier());
+    if (rng() < 0.006) grantOrUpgradeAbility(tempT, 'home_pro', rollInitTier());
+    if (rng() < 0.006) grantOrUpgradeAbility(tempT, 'slump_resist', rollInitTier());
+    if (rng() < 0.005) grantOrUpgradeAbility(tempT, 'rest_poor', rollInitTier());
+    if (rng() < 0.005) grantOrUpgradeAbility(tempT, 'dan_drain', rollInitTier());
+    if (rng() < 0.005) grantOrUpgradeAbility(tempT, 'choke_low', rollInitTier());
+    if (rng() < 0.005) grantOrUpgradeAbility(tempT, 'slump_prone', rollInitTier());
+    if (rng() < 0.005) grantOrUpgradeAbility(tempT, 'hokuto_poor', rollInitTier());
+    if (rng() < 0.005) grantOrUpgradeAbility(tempT, 'all_or_nothing', rollInitTier());
+    if (rng() < 0.005) grantOrUpgradeAbility(tempT, 'homebody', rollInitTier());
+    if (rng() < 0.005) grantOrUpgradeAbility(tempT, 'glass_cannon', rollInitTier());
+    if (rng() < 0.005) grantOrUpgradeAbility(tempT, 'late_bloomer_var', rollInitTier());
+    if (rng() < 0.005) grantOrUpgradeAbility(tempT, 'high_speed_mania', rollInitTier());
     const abilities = tempT.abilities;
     const growthType = rollGrowthType(rng);
 
@@ -2557,10 +2651,11 @@
       form: Math.round(rand(18, 26) + fBonus),
       reading: Math.round((rand(5.0, 5.7) + (isOtherGame ? 0.95 : 0)) * 100) / 100,
       fatigue: 0, tendonitis: false, tendonitisRestCount: 0, everHadTendonitis: false, totalRestDays: 0,
+      arcadeCount: 0, homeCount: 0, week29BaseGains: null,
       slumpWeeks: 0, growthType,
       backgrounds, hiddenAlcoholic, hiddenFingerAffinity, abilities,
       triggeredUniqueEvents: [], triggeredSpecials: [], unlockCooldowns: {},
-      tournamentResults: { t1: null, t2: null, t3: null, t4: null },
+      tournamentResults: { t1: null, t2: null, t3: null, t4: null, t5: null },
       historyLog: ['IIDX片手プロ育成所に入団！']
     };
   }
@@ -2649,9 +2744,23 @@
       }
       dfsSub(0, 0, 0);
       const unlearned = keys.filter(k => !bestMap.has(k));
+      // Unlearned chord collision: each missing key also knocks out 1 colliding assigned key (= 2 misses on e.g. 2+5+6 without 中5/中6/小5)
+      const extraFailed = new Set();
+      for (const u of unlearned) {
+        const uFingers = (candsByKey[u] || []).map(c => c.f);
+        let victim = null;
+        for (const uf of uFingers) {
+          for (const [ak, af] of bestMap.entries()) {
+            if (af === uf && !extraFailed.has(ak)) { victim = ak; break; }
+          }
+          if (victim !== null) break;
+        }
+        if (victim !== null) { bestMap.delete(victim); extraFailed.add(victim); }
+      }
+      const allUnlearned = [...unlearned, ...extraFailed].sort((a, b) => a - b);
       const rep = new Set(); for (const f of bestMap.values()) if (prevF.has(f)) rep.add(f);
       prevF = new Set(bestMap.values());
-      results.push({ stepIndex:s.stepIndex, keys, assignment:bestMap, repeatedFingers:rep, unlearnedMissKeys:unlearned });
+      results.push({ stepIndex:s.stepIndex, keys, assignment:bestMap, repeatedFingers:rep, unlearnedMissKeys:allUnlearned });
     }
     return results;
   }
@@ -2676,12 +2785,23 @@
     // Tiered match-day ability modifiers
     const moodyIdx = getAbilityTierIndex(trainee, 'moody');
     const moodyRoll = moodyIdx >= 0 ? (rng() < 0.5 ? 'up' : 'down') : null;
+    const aonIdx = getAbilityTierIndex(trainee, 'all_or_nothing');
+    const aonRoll = aonIdx >= 0 ? (rng() < 0.5 ? 1 : -1) : 0;
+    const dRecIdx = getAbilityTierIndex(trainee, 'dan_recovery');
+    const dDrnIdx = getAbilityTierIndex(trainee, 'dan_drain');
+    const gutsIdx = getAbilityTierIndex(trainee, 'guts_guard');
+    const chokeIdx = getAbilityTierIndex(trainee, 'choke_low');
+    const gaugeGainMult = (dRecIdx >= 0 ? ABILITY_FAMILIES.dan_recovery.gainMult[dRecIdx] : 1.0) * (dDrnIdx >= 0 ? ABILITY_FAMILIES.dan_drain.gainMult[dDrnIdx] : 1.0) * (aonIdx >= 0 ? (1 + aonRoll * ABILITY_FAMILIES.all_or_nothing.gainSwing[aonIdx]) : 1.0);
+    const adjGainPG = gainPG * gaugeGainMult;
+    const adjGainGR = gainGR * gaugeGainMult;
+    const lowDropMult = (gutsIdx >= 0 ? ABILITY_FAMILIES.guts_guard.lowDropMult[gutsIdx] : 1.0) * (chokeIdx >= 0 ? ABILITY_FAMILIES.choke_low.lowDropMult[chokeIdx] : 1.0);
     const rhythmIdx = getAbilityTierIndex(trainee, 'rhythm');
     const toneDeafIdx = getAbilityTierIndex(trainee, 'tone_deaf');
     const clutchIdx = getAbilityTierIndex(trainee, 'clutch');
     const sfIdx = getAbilityTierIndex(trainee, 'stage_fright');
-    const exPctMod = (rhythmIdx >= 0 ? ABILITY_FAMILIES.rhythm.exPct[rhythmIdx] : 0) + (toneDeafIdx >= 0 ? ABILITY_FAMILIES.tone_deaf.exPct[toneDeafIdx] : 0);
-    const pgMod = (rhythmIdx >= 0 ? ABILITY_FAMILIES.rhythm.pgBonus[rhythmIdx] : 0) + (toneDeafIdx >= 0 ? ABILITY_FAMILIES.tone_deaf.pgBonus[toneDeafIdx] : 0) + (sfIdx >= 0 ? ABILITY_FAMILIES.stage_fright.pgBonus[sfIdx] : 0);
+    const bgs = Array.isArray(trainee.backgrounds) ? trainee.backgrounds : [];
+    const exPctMod = (rhythmIdx >= 0 ? ABILITY_FAMILIES.rhythm.exPct[rhythmIdx] : 0) + (toneDeafIdx >= 0 ? ABILITY_FAMILIES.tone_deaf.exPct[toneDeafIdx] : 0) + (bgs.includes('元吹奏楽部') ? 0.008 : 0);
+    const pgMod = (rhythmIdx >= 0 ? ABILITY_FAMILIES.rhythm.pgBonus[rhythmIdx] : 0) + (toneDeafIdx >= 0 ? ABILITY_FAMILIES.tone_deaf.pgBonus[toneDeafIdx] : 0) + (sfIdx >= 0 ? ABILITY_FAMILIES.stage_fright.pgBonus[sfIdx] : 0) + (aonIdx >= 0 ? aonRoll * ABILITY_FAMILIES.all_or_nothing.pgSwing[aonIdx] : 0) + (bgs.includes('元吹奏楽部') ? 0.015 : 0);
 
     let gauge = 100, failedOut = false, failedAtStep = -1;
     let pgreat = 0, great = 0, miss = 0, combo = 0, maxCombo = 0, unlearnedMissCount = 0;
@@ -2728,6 +2848,7 @@
           if (trainee.tendonitis) missProb = Math.min(0.92, missProb*1.45 + 0.085);
           if ((trainee.fatigue || 0) > 20) missProb = Math.min(0.92, missProb + (trainee.fatigue / 1000));
           if (clutchIdx >= 0) missProb *= ABILITY_FAMILIES.clutch.missMult[clutchIdx];
+          if (bgs.includes('勝負師気質')) missProb *= 0.96;
           if (sfIdx >= 0) {
             missProb = missProb * ABILITY_FAMILIES.stage_fright.missMult[sfIdx] + ABILITY_FAMILIES.stage_fright.missAdd[sfIdx];
           }
@@ -2741,11 +2862,11 @@
             judge = rng() < pgProb ? 'PGREAT' : 'GREAT';
           }
         }
-        if (judge==='PGREAT') { pgreat++; combo++; gauge = Math.min(100, gauge+gainPG); hitAssign.set(k,f); }
-        else if (judge==='GREAT') { great++; combo++; gauge = Math.min(100, gauge+gainGR); hitAssign.set(k,f); }
+        if (judge==='PGREAT') { pgreat++; combo++; gauge = Math.min(100, gauge+adjGainPG); hitAssign.set(k,f); }
+        else if (judge==='GREAT') { great++; combo++; gauge = Math.min(100, gauge+adjGainGR); hitAssign.set(k,f); }
         else {
           miss++; combo = 0;
-          const missDrop = gauge <= 30 ? 3.9 : 6.0;
+          const missDrop = gauge <= 30 ? 3.9 * lowDropMult : 6.0;
           gauge = Math.max(0, gauge - missDrop);
         }
         if (combo > maxCombo) maxCombo = combo;
@@ -2773,7 +2894,7 @@
   }
   function getFinalPassedDanSummary(trainee) {
     const tr = (trainee && trainee.tournamentResults) || {};
-    const order = ['t4', 't3', 't2', 't1'];
+    const order = ['t5', 't4', 't3', 't2', 't1'];
     let passed = null, lastAttempt = null;
     for (const k of order) {
       const r = tr[k];
@@ -2781,7 +2902,7 @@
       if (!lastAttempt) lastAttempt = { key: k, ...r };
       if (!passed && r.cleared) passed = { key: k, ...r };
     }
-    const labelMap = { t1: '六段', t2: '七段', t3: '九段', t4: '十段' };
+    const labelMap = { t1: '六段', t2: '七段', t3: '九段', t4: '十段', t5: '皆伝' };
     const danLabel = passed ? (labelMap[passed.key] || passed.badge || '無段') : '無段';
     const ach = passed ? (typeof passed.achievement === 'number' ? passed.achievement : calcDanAchievementRate(passed)) : null;
     const achievementPct = ach !== null ? Number((ach * 100).toFixed(1)) : null;
@@ -2824,21 +2945,27 @@
   // 4. Training Day / Unlock / End-of-Week Logic
   // =========================================================================
   function isActionAllowed(_t, actionId) { return Boolean(ACTION_MAP[actionId]); }
-  function applyUnlockChoice(trainee, ef, accept, rng = Math.random) {
+  function applyUnlockChoice(trainee, efOrPrompt, accept, rng = Math.random) {
     if (accept) {
+      const ef = (efOrPrompt && efOrPrompt.id) ? efOrPrompt : (efOrPrompt && efOrPrompt.choices && efOrPrompt.choices[0]);
+      if (!ef) return '変化なし';
       const startM = trainee.backgrounds.includes('元ピアニスト') ? 26 : 22;
-      for (const k of Object.keys(trainee.mastery)) {
-        if (k.startsWith(`${ef.finger}-`)) addMastery(trainee, k, -5, rng, null, true);
-        else addMastery(trainee, k, -2, rng, null, true);
-      }
       trainee.mastery[ef.id] = startM;
       return `【${ef.label}】を習得！（ランク ${getStatRankInfo(startM).rank}）`;
     } else {
-      trainee.unlockCooldowns[ef.id] = trainee.week + 2;
+      const list = (efOrPrompt && Array.isArray(efOrPrompt.choices) && efOrPrompt.choices.length)
+        ? efOrPrompt.choices
+        : (efOrPrompt ? [efOrPrompt] : []);
+      const offeredFingers = new Set();
+      for (const item of list) {
+        if (!item) continue;
+        trainee.unlockCooldowns[item.id] = trainee.week + 2;
+        offeredFingers.add(item.finger);
+      }
       const rUps = [];
       for (const k of Object.keys(trainee.mastery)) {
-        if (k.startsWith(`${ef.finger}-`)) addMastery(trainee, k, 4.0, rng, rUps);
-        else addMastery(trainee, k, 1.5, rng, rUps);
+        const f = Number(k.split('-')[0]);
+        addMastery(trainee, k, offeredFingers.has(f) ? 3.0 : 1.5, rng, rUps);
       }
       return `習得を見送り、既存運指に集中した！${rUps.length ? ` ★${rUps.slice(0,2).join(', ')}` : ''}`;
     }
@@ -2898,6 +3025,30 @@
       ]
     };
   }
+  function buildScratchEurekaEvent() {
+    return {
+      kind: 'scratch_eureka', title: '💡 ひらめいた！スクラッチは左手で回さなくてもいいんだ！',
+      image: 'assets/scene_event_awaken.jpg',
+      text: '「そうだ…左手が塞がるなら、別の方法で回せばいいんじゃないか…！？」',
+      choices: [
+        { id: 'foot',   label: '足で回す' },
+        { id: 'chin',   label: '顎で回す' },
+        { id: 'ignore', label: '回さない' }
+      ]
+    };
+  }
+  function buildMysteryMailEvent() {
+    return {
+      kind: 'mystery_mail', title: '📦 謎の郵便物が届いた！',
+      image: 'assets/scene_home.jpg',
+      text: '自宅のポストに差出人不明の小包が届いていた…中身は何だろう？',
+      choices: [
+        { id: 'blue_drink',  label: '青いドリンク' },
+        { id: 'mecha_glove', label: 'メカ手袋' },
+        { id: 'eye_drops',   label: '怪しい目薬' }
+      ]
+    };
+  }
   function buildRivalEvent(phase) {
     const rv = RIVAL_POOL.find(r => r.phase === clamp(phase || 1, 1, 4)) || RIVAL_POOL[0];
     return {
@@ -2917,6 +3068,29 @@
     addForm(t, 5.5, rng, rankUps);
     addReading(t, 0.35, rng, rankUps, false, 0.15);
     t.passedDan8 = true;
+    return { rankUps };
+  }
+  function applyKaiden3YearsGrowth(t, rng = Math.random) {
+    const rankUps = [];
+    const w29 = t && t.week29BaseGains;
+    if (w29) {
+      for (let rep = 0; rep < 8; rep++) {
+        for (const [pid, g] of Object.entries(w29.mastery || {})) {
+          if (g > 0 && t.mastery[pid] !== undefined) addMastery(t, pid, g, rng, rankUps);
+        }
+        for (let f = 0; f < 5; f++) {
+          const g = (w29.hokuto && w29.hokuto[f]) || 0;
+          if (g > 0) addHokuto(t, f, g, rng, rankUps);
+        }
+        if (w29.form > 0) addForm(t, w29.form, rng, rankUps);
+        if (w29.reading > 0) addReading(t, w29.reading, rng, rankUps);
+      }
+    }
+    // 3 years later: enter Kaiden in peak condition
+    t.fatigue = 0;
+    t.tendonitis = false;
+    t.tendonitisRestCount = 0;
+    t.slumpWeeks = 0;
     return { rankUps };
   }
   function resolveSpecialChoice(trainee, specEvent, choiceId, rng = Math.random) {
@@ -3000,6 +3174,39 @@
         addFatigue(trainee, 2);
         return `👀 ${rv.name}の脱力フォームをじっくり観察！フォーム＆認識力が伸びた！${rankUps.length ? ` ★${rankUps.slice(0,3).join(', ')}` : ''}`;
       }
+    } else if (specEvent.kind === 'scratch_eureka') {
+      if (choiceId === 'foot') {
+        addForm(trainee, 6.0, rng, rankUps);
+        return `🦶 足で回してみた！…やっぱりだめだ。でも体幹が鍛えられたかも！ フォーム↑↑↑${rankUps.length ? ` ★${rankUps.slice(0,2).join(', ')}` : ''}`;
+      } else if (choiceId === 'chin') {
+        addAllHokuto(trainee, 2.8, rng, rankUps);
+        return `🫨 顎で回してみた！…譜面が見えない、だめだ。でも首回りが軽くなったかも！ 北斗力↑↑↑${rankUps.length ? ` ★${rankUps.slice(0,2).join(', ')}` : ''}`;
+      } else {
+        addReading(trainee, 0.20, rng, rankUps);
+        return `👁 回さないことにした！譜面に集中できる！ 認識力↑↑↑${rankUps.length ? ` ★${rankUps.slice(0,2).join(', ')}` : ''}`;
+      }
+    } else if (specEvent.kind === 'mystery_mail') {
+      if (choiceId === 'blue_drink') {
+        const msgs = [];
+        for (let k = 0; k < 2; k++) {
+          let gm = grantRandomOfType(trainee, 'pos', 'C', rng);
+          if (!gm) {
+            const up = upgradeDistinctAbilities(trainee, ['pos'], 1, rng);
+            gm = up[0] || '';
+          }
+          if (gm) msgs.push(gm);
+        }
+        return msgs.length
+          ? `🧪 青いドリンクを飲んだ！ ${msgs.join(' / ')}`
+          : '🧪 青いドリンクを飲んだが、これ以上の青枠変化はなかった。';
+      } else if (choiceId === 'mecha_glove') {
+        addAllMastery(trainee, 2.8, rng, rankUps);
+        addAllHokuto(trainee, 2.8, rng, rankUps);
+        return `🧤 メカ手袋をはめて練習した！ 全鍵盤熟練度↑↑↑・全北斗力↑↑↑${rankUps.length ? ` ★${rankUps.slice(0,3).join(', ')}` : ''}`;
+      } else {
+        addReading(trainee, 0.22, rng, rankUps);
+        return `👁 怪しい目薬をさしてみた！視界が異常にクリアになった！ 認識力↑↑↑${rankUps.length ? ` ★${rankUps.slice(0,2).join(', ')}` : ''}`;
+      }
     }
     return '変化なし';
   }
@@ -3018,6 +3225,13 @@
     const bgAthletic = trainee.backgrounds.includes('体育会系');
     const bgCalligrapher = trainee.backgrounds.includes('書道家');
     const bgResearcher = trainee.backgrounds.includes('研究家');
+    const bgTyping = trainee.backgrounds.includes('タイピング勢');
+    const bgFocusDemon = trainee.backgrounds.includes('集中力の鬼');
+    const bgStretch = trainee.backgrounds.includes('ストレッチ好き');
+    const bgRhythmSec = trainee.backgrounds.includes('リズム隊出身');
+    const bgHomeEnv = trainee.backgrounds.includes('自宅環境勢');
+    const bgNeat = trainee.backgrounds.includes('几帳面');
+    const bgEarlyBird = trainee.backgrounds.includes('早起き習慣');
     const researchMult = (bgResearcher && focusId === 'research') ? 1.20 : 1.0;
 
     const mUpIdx = getAbilityTierIndex(trainee, 'mastery_up');
@@ -3033,11 +3247,21 @@
     const wildIdx = getAbilityTierIndex(trainee, 'wild_card');
     const arcFIdx = getAbilityTierIndex(trainee, 'arcade_freak');
     const nightIdx = getAbilityTierIndex(trainee, 'night_owl');
+    const restMIdx = getAbilityTierIndex(trainee, 'rest_master');
+    const restPIdx = getAbilityTierIndex(trainee, 'rest_poor');
+    const homePIdx = getAbilityTierIndex(trainee, 'home_pro');
+    const slmpRIdx = getAbilityTierIndex(trainee, 'slump_resist');
+    const hokPIdx = getAbilityTierIndex(trainee, 'hokuto_poor');
+    const homeBIdx = getAbilityTierIndex(trainee, 'homebody');
+    const gcIdx = getAbilityTierIndex(trainee, 'glass_cannon');
+    const lbvIdx = getAbilityTierIndex(trainee, 'late_bloomer_var');
+    const hsmIdx = getAbilityTierIndex(trainee, 'high_speed_mania');
 
-    const mBoost = (mUpIdx >= 0 ? ABILITY_FAMILIES.mastery_up.mult[mUpIdx] : 1.0) * (slowIdx >= 0 ? ABILITY_FAMILIES.slow_learner.mult[slowIdx] : 1.0);
-    const hBoost = hUpIdx >= 0 ? ABILITY_FAMILIES.hokuto_up.mult[hUpIdx] : 1.0;
-    const rBoost = rUpIdx >= 0 ? ABILITY_FAMILIES.reading_up.mult[rUpIdx] : 1.0;
-    const fBoost = (fUpIdx >= 0 ? ABILITY_FAMILIES.form_up.mult[fUpIdx] : 1.0) * (bgCalligrapher ? 1.20 : 1.0);
+    const mBoost = (mUpIdx >= 0 ? ABILITY_FAMILIES.mastery_up.mult[mUpIdx] : 1.0) * (slowIdx >= 0 ? ABILITY_FAMILIES.slow_learner.mult[slowIdx] : 1.0) * (gcIdx >= 0 ? ABILITY_FAMILIES.glass_cannon.growMult[gcIdx] : 1.0) * (bgTyping ? 1.04 : 1.0);
+    const hBoost = (hUpIdx >= 0 ? ABILITY_FAMILIES.hokuto_up.mult[hUpIdx] : 1.0) * (hokPIdx >= 0 ? ABILITY_FAMILIES.hokuto_poor.mult[hokPIdx] : 1.0) * (gcIdx >= 0 ? ABILITY_FAMILIES.glass_cannon.growMult[gcIdx] : 1.0) * (bgRhythmSec ? 1.04 : 1.0);
+    const rBoost = (rUpIdx >= 0 ? ABILITY_FAMILIES.reading_up.mult[rUpIdx] : 1.0) * (hsmIdx >= 0 ? ABILITY_FAMILIES.high_speed_mania.readMult[hsmIdx] : 1.0) * (bgFocusDemon ? 1.06 : 1.0);
+    const fBoost = (fUpIdx >= 0 ? ABILITY_FAMILIES.form_up.mult[fUpIdx] : 1.0) * (bgCalligrapher ? 1.20 : 1.0) * (hsmIdx >= 0 ? ABILITY_FAMILIES.high_speed_mania.formMult[hsmIdx] : 1.0) * (bgNeat ? 1.07 : 1.0);
+    const lateBloomMult = lbvIdx >= 0 ? ((trainee.week || 1) <= 16 ? ABILITY_FAMILIES.late_bloomer_var.earlyMult[lbvIdx] : ABILITY_FAMILIES.late_bloomer_var.lateMult[lbvIdx]) : 1.0;
     // Expanded Form influence: growth speed +14% max, fatigue -16% max, injury risk -20% max
     const formGrowthMult = 1 + fNorm * 0.14;
     let specialEvent = null;
@@ -3051,10 +3275,15 @@
         if (tWeakIdx >= 0) ip *= ABILITY_FAMILIES.tendon_weak.injMult[tWeakIdx];
         if (rng() < ip) { trainee.status = 'retired_injury'; return { summary:'腱鞘炎が悪化し、ドクターストップで引退…', deltas:['怪我により引退'], event:null, specialEvent:null, unlockPrompt:null, injuredOut:true, removedRedLabel:null }; }
       }
+      if (action.place === 'arcade') trainee.arcadeCount = (trainee.arcadeCount || 0) + 1;
+      else if (action.place === 'home') trainee.homeCount = (trainee.homeCount || 0) + 1;
+      // ゲーセン激混み（2.5%）：家に帰って練習（能力変化は通常通り・疲労度通常より多め）
+      const isArcadeCrowd = (action.place === 'arcade' && rng() < 0.025);
       // Slump -> Grand Awakening chance during practice!
       let slumpMult = 1.0;
       if ((trainee.slumpWeeks || 0) > 0) {
-        if (rng() < 0.16) {
+        const awakenProb = 0.16 + (slmpRIdx >= 0 ? ABILITY_FAMILIES.slump_resist.awakenAdd[slmpRIdx] : 0);
+        if (rng() < awakenProb) {
           trainee.slumpWeeks = 0;
           const rkAw = [];
           addAllMastery(trainee, 6, rng, rkAw, false, 0.20);
@@ -3082,14 +3311,19 @@
       if (action.place === 'arcade') {
         if (bgArcadeClerk) { placeGrowthMult *= 1.15; fatGain *= 0.85; }
         if (arcFIdx >= 0) { placeGrowthMult *= ABILITY_FAMILIES.arcade_freak.arcMult[arcFIdx]; fatGain *= ABILITY_FAMILIES.arcade_freak.arcFat[arcFIdx]; }
+        if (homeBIdx >= 0) placeGrowthMult *= ABILITY_FAMILIES.homebody.arcMult[homeBIdx];
       } else {
         // 家練習の個性: イベントが少ない代わりに安定して伸びやすい（+8%）
-        placeGrowthMult *= 1.08;
+        placeGrowthMult *= 1.08 * (bgHomeEnv ? 1.06 : 1.0);
         if (arcFIdx >= 0) placeGrowthMult *= ABILITY_FAMILIES.arcade_freak.homeMult[arcFIdx];
+        if (homePIdx >= 0) placeGrowthMult *= ABILITY_FAMILIES.home_pro.homeMult[homePIdx];
+        if (homeBIdx >= 0) placeGrowthMult *= ABILITY_FAMILIES.homebody.homeMult[homeBIdx];
       }
       fatGain *= (1 - fNorm * 0.16);
       if (bgAthletic) fatGain *= 0.85;
+      if (bgStretch) fatGain *= 0.95;
       if (fatPIdx >= 0) fatGain *= ABILITY_FAMILIES.fatigue_prone.fatMult[fatPIdx];
+      if (gcIdx >= 0) fatGain *= ABILITY_FAMILIES.glass_cannon.fatMult[gcIdx];
 
       let gambleMult = 1.0;
       if (gambIdx >= 0) {
@@ -3102,28 +3336,33 @@
         fatGain += ABILITY_FAMILIES.night_owl.fatAdd[nightIdx];
         summary += '（夜型モード）';
       }
+      if (isArcadeCrowd) fatGain += 6;
       const fatInt = Math.round(fatGain);
       const fatPenalty = trainee.fatigue < 65 ? 1.0 : trainee.fatigue < 85 ? 0.84 : 0.68;
-      const baseMult = vol * fatPenalty * youthMult * gambleMult * placeGrowthMult * researchMult * formGrowthMult * growthPhaseMult * slumpMult;
+      const baseMult = vol * fatPenalty * youthMult * gambleMult * placeGrowthMult * researchMult * formGrowthMult * growthPhaseMult * lateBloomMult * slumpMult;
       const rnd = () => 0.82 + rng() * 0.36;
       const rankUps = [];
 
       const mRand = rnd();
       let mSum = 0, mCnt = 0;
+      const mGains = [];
       for (const pid of Object.keys(trainee.mastery)) {
         const f = Number(pid.split('-')[0]), cm = trainee.mastery[pid];
         const g = 0.23 * baseMult * focus.mMult * mBoost * (cm<44?1.15:cm>=66?0.62:0.90) * (aff[f]||1) * mRand;
         addMastery(trainee, pid, g, rng, rankUps);
+        mGains.push([pid, g]);
         mSum += g; mCnt++;
       }
       deltas.push(`熟練${formatArrowTier(mCnt ? mSum / mCnt : 0.2, 0.34, 0.56)}`);
 
       const hRand = rnd();
       let hSum = 0;
+      const hGains = [];
       for (let f = 0; f < 5; f++) {
         const ch = trainee.hokuto[f];
         const g = 0.22 * baseMult * focus.hMult * hBoost * (ch<44?1.15:ch>=66?0.62:0.90) * (aff[f]||1) * hRand;
         addHokuto(trainee, f, g, rng, rankUps);
+        hGains.push([f, g]);
         hSum += g;
       }
       deltas.push(`北斗${formatArrowTier(hSum / 5, 0.34, 0.56)}`);
@@ -3137,8 +3376,37 @@
       addReading(trainee, rG, rng, rankUps);
       deltas.push(`認識${formatArrowTier(rG, 0.032, 0.052)}`);
 
-      // 家で練習時の5%で悪い特性（赤特 E〜AA）を1つ消去！
-      if (action.place === 'home' && rng() < 0.05) {
+      // 29週時のイベント以外で上がった通常練習ステータス上昇分を記録（皆伝3年後イベントで8回繰り返し）
+      if (trainee.week === 29) {
+        if (!trainee.week29BaseGains) {
+          trainee.week29BaseGains = { mastery: {}, hokuto: [0, 0, 0, 0, 0], form: 0, reading: 0 };
+        }
+        const w29 = trainee.week29BaseGains;
+        for (const [pid, g] of mGains) w29.mastery[pid] = (w29.mastery[pid] || 0) + g;
+        for (const [f, g] of hGains) w29.hokuto[f] = (w29.hokuto[f] || 0) + g;
+        w29.form += fG;
+        w29.reading += rG;
+      }
+
+      // 家練習で調子が良すぎてゲーセンに行った（3.5%）：ステータス上昇量をもう一度アップ、疲労は1回分のまま
+      if (action.place === 'home' && !specialEvent && rng() < 0.035) {
+        for (const [pid, g] of mGains) addMastery(trainee, pid, g, rng, rankUps);
+        for (const [f, g] of hGains) addHokuto(trainee, f, g, rng, rankUps);
+        addForm(trainee, fG, rng, rankUps);
+        addReading(trainee, rG, rng, rankUps);
+        deltas.push('練習効果2倍！');
+        summary += '（ゲーセン直行！）';
+        specialEvent = {
+          kind: 'home_to_arcade', title: '🔥 調子が良くてゲーセンに行った！',
+          image: 'assets/scene_arcade.jpg',
+          text: '家練習の調子が良すぎて我慢できずゲーセンへ直行！疲労は1回分のまま、今日の練習効果がもう1回分アップした！',
+          autoApplied: true
+        };
+      }
+
+      // 家で練習時の5%（+宅トレ名人◎/+自宅環境勢補正）で悪い特性（赤特 E〜AA）を1つ消去！
+      const redClearProb = 0.05 + (homePIdx >= 0 ? ABILITY_FAMILIES.home_pro.redClearAdd[homePIdx] : 0) + (bgHomeEnv ? 0.015 : 0);
+      if (action.place === 'home' && rng() < redClearProb) {
         removedRedLabel = removeRandomRedAbility(trainee, rng);
         if (removedRedLabel) {
           deltas.push(`✨赤特消去: ${removedRedLabel}`);
@@ -3146,8 +3414,18 @@
         }
       }
 
-      addFatigue(trainee, fatInt);
-      deltas.push(`疲労${formatArrowTier(fatInt, 14, 21)}`);
+      if (isArcadeCrowd && !specialEvent) {
+        summary += '（激混み→家で練習）';
+        specialEvent = {
+          kind: 'arcade_crowd', title: '😵 ゲーセンが激混みで全然できなかった…',
+          image: 'assets/scene_home.jpg',
+          text: '行ってみたら筐体に大行列で全然できなかった！「仕方ない、家に帰ってやろう」と帰宅して練習。能力は通常通り伸びたが、移動と待ち時間でいつもより疲れてしまった…。',
+          autoApplied: true
+        };
+      }
+
+      const appliedFat = addFatigue(trainee, fatInt);
+      deltas.push(`疲労${formatArrowTier(appliedFat, 14, 21)}`);
       if (rankUps.length) {
         deltas.push(...rankUps.slice(0, 3).map(x => `★${x}`));
         if (rankUps.length > 3) deltas.push(`他${rankUps.length - 3}件↑`);
@@ -3157,6 +3435,9 @@
       trainee.totalRestDays++;
       let recov = action.kind === 'rest' ? (20 + rng()*10) : (10 + rng()*8);
       if (bgAthletic) recov *= 1.15;
+      if (bgEarlyBird) recov *= 1.08;
+      if (restMIdx >= 0) recov *= ABILITY_FAMILIES.rest_master.recMult[restMIdx];
+      if (restPIdx >= 0) recov *= ABILITY_FAMILIES.rest_poor.recMult[restPIdx];
       if (wildIdx >= 0) {
         if (rng() < 0.5) { recov *= ABILITY_FAMILIES.wild_card.hi[wildIdx]; summary += '（超回復！）'; }
         else { recov *= ABILITY_FAMILIES.wild_card.lo[wildIdx]; summary += '（はしゃぎすぎた…）'; }
@@ -3182,7 +3463,14 @@
         ? (0.22 + fNorm * 0.06 + (unlIdx >= 0 ? ABILITY_FAMILIES.unlock_up.bonus[unlIdx] : 0) + (bgResearcher ? 0.12 : 0))
         : (0.015 + fNorm * 0.01 + (unlIdx >= 0 ? ABILITY_FAMILIES.unlock_up.bonus[unlIdx] * 0.2 : 0) + (bgResearcher ? 0.02 : 0));
       if (el.length && rng() < uRate) {
-        unlockPrompt = el[Math.floor(rng() * el.length)]; weekState.hadUnlockPrompt = true;
+        const pool = [...el];
+        for (let i = pool.length - 1; i > 0; i--) {
+          const j = Math.floor(rng() * (i + 1));
+          const tmp = pool[i]; pool[i] = pool[j]; pool[j] = tmp;
+        }
+        const choices = pool.slice(0, Math.min(2, pool.length));
+        unlockPrompt = { ...choices[0], choices };
+        weekState.hadUnlockPrompt = true;
       }
     }
 
@@ -3220,6 +3508,26 @@
             autoApplied: true
           };
         }
+      } else if (action.id === 'rest' && rng() < 0.01) {
+        // 家でゆっくりやすむの1%：達人ムービー鑑賞
+        const rUps = [];
+        addForm(trainee, 3.8, rng, rUps);
+        addAllMastery(trainee, 1.8, rng, rUps);
+        deltas.push('フォーム↑↑', '全熟練↑↑');
+        if (rUps.length) deltas.push(`★${rUps.slice(0,2).join(', ')}`);
+        specialEvent = {
+          kind: 'master_movie', title: '📼 掃除中に伝説の達人ムービーを発見！',
+          image: 'assets/scene_rest.jpg',
+          text: '掃除をしていたら達人ムービーが出てきたので鑑賞した！滑らかな脱力フォームと鍵盤捌きが頭に焼き付いた！',
+          autoApplied: true
+        };
+      } else if (action.id === 'home' && rng() < 0.01) {
+        // 家練習の1%で謎の郵便物が届く3択イベント
+        specialEvent = buildMysteryMailEvent();
+      } else if (action.kind === 'practice' && !trainee.triggeredSpecials.includes('scratch_eureka') && rng() < 0.01) {
+        // ゲーセン/家練習レア枠：スクラッチを左手で回さなくてもいい！
+        trainee.triggeredSpecials.push('scratch_eureka');
+        specialEvent = buildScratchEurekaEvent();
       }
     }
 
@@ -3262,6 +3570,7 @@
     p *= 0.65;
     // Expanded Form influence: calmer form cuts tendonitis onset risk up to -25%
     p *= (1 - clamp((trainee.form || 0) / 100, 0, 1) * 0.25);
+    if (Array.isArray(trainee.backgrounds) && trainee.backgrounds.includes('ストレッチ好き')) p *= 0.90;
     const tResIdx = getAbilityTierIndex(trainee, 'tendon_resist');
     const tWeakIdx = getAbilityTierIndex(trainee, 'tendon_weak');
     if (tResIdx >= 0) p *= ABILITY_FAMILIES.tendon_resist.onsetMult[tResIdx];
@@ -3278,11 +3587,16 @@
     if ((trainee.slumpWeeks || 0) > 0) {
       trainee.slumpWeeks = Math.max(0, trainee.slumpWeeks - 1);
       if (trainee.slumpWeeks === 0) notes.push('✨ スランプから抜け出した！');
-    } else if (!trainee.triggeredSpecials.includes('slump') && trainee.week >= 9 && trainee.week <= 27 && rng() < 0.035) {
-      trainee.slumpWeeks = 2;
-      trainee.triggeredSpecials.push('slump');
-      slumpStarted = true;
-      notes.push('💧 調子が噛み合わず、スランプに陥った…（練習を続けると大開眼のチャンス！）');
+    } else if (!trainee.triggeredSpecials.includes('slump') && trainee.week >= 9 && trainee.week <= 27) {
+      const srIdx = getAbilityTierIndex(trainee, 'slump_resist');
+      const spIdx = getAbilityTierIndex(trainee, 'slump_prone');
+      const slumpProb = 0.035 * (srIdx >= 0 ? ABILITY_FAMILIES.slump_resist.slumpMult[srIdx] : 1.0) * (spIdx >= 0 ? ABILITY_FAMILIES.slump_prone.slumpMult[spIdx] : 1.0);
+      if (rng() < slumpProb) {
+        trainee.slumpWeeks = 2;
+        trainee.triggeredSpecials.push('slump');
+        slumpStarted = true;
+        notes.push('💧 調子が噛み合わず、スランプに陥った…（練習を続けると大開眼のチャンス！）');
+      }
     }
     const ms = EVENTS.filter(ev => ev.menus.includes('週末') && !(ev.once && trainee.triggeredUniqueEvents.includes(ev.id)) && evalEventCondition(ev.conditionStr, trainee));
     // Pick at most 1 random eligible weekend event and roll its probability ONCE (prevents milestone flood!)
@@ -3293,10 +3607,21 @@
         if (pickEv.once) trainee.triggeredUniqueEvents.push(pickEv.id);
       }
     }
-    // Weekend tier-up roll adjusted for E~C initial start & 32-week growth: 4.5%
-    if (!milestoneEvent && rng() < 0.045) {
-      upgradedMsg = upgradeRandomAbility(trainee, false, rng);
-      if (upgradedMsg) notes.push(upgradedMsg);
+    const upgradedMsgs = [];
+    // ① 毎週末: 青 or 黄特性のランダムランクアップ抽選 (5%当選 -> 80% 1個 / 15% 2個 / 5% 3個、同特性の2段階UPなし)
+    if (rng() < 0.05) {
+      const rCnt = rng();
+      const cnt = rCnt < 0.80 ? 1 : rCnt < 0.95 ? 2 : 3;
+      upgradedMsgs.push(...upgradeDistinctAbilities(trainee, ['pos', 'var'], cnt, rng));
+    }
+    // ② 毎週末: 赤特性のランダムランクアップ抽選 (1%当選 -> 1個UP、未所持なら何もしない)
+    if (rng() < 0.01) {
+      const redMsg = upgradeRandomAbility(trainee, true, rng);
+      if (redMsg) upgradedMsgs.push(redMsg);
+    }
+    if (upgradedMsgs.length) {
+      upgradedMsg = upgradedMsgs.join(' / ');
+      notes.push(...upgradedMsgs);
     }
     return { gotTendonitis, slumpStarted, milestoneEvent, upgradedMsg, notes };
   }
@@ -3645,14 +3970,21 @@
     { id: 'sp_burglar',   title: '強盗侵入事件',                   image: 'assets/scene_event_burglar.jpg', note: '家で休む時の珍事件' },
     { id: 'sp_runaway',   title: '逃げ出し＆悟り事件',             image: 'assets/scene_event_runaway.jpg', note: '外で気分転換の珍事件' },
     { id: 'sp_awakening', title: 'スランプ大開眼',                 image: 'assets/scene_event_awaken.jpg',  note: 'スランプ完全突破の覚醒' },
-    { id: 'sp_dan8',      title: '八段 記念受験',                  image: 'assets/scene_event_awaken.jpg',  note: '七段合格後の強制イベント' }
+    { id: 'sp_crowd',     title: 'ゲーセン激混み',                 image: 'assets/scene_home.jpg',          note: '激混みで帰宅して練習（疲労増）' },
+    { id: 'sp_movie',     title: '達人ムービー鑑賞',               image: 'assets/scene_rest.jpg',          note: '家でやすむ時のレア事件' },
+    { id: 'sp_scratch',   title: 'スクラッチのひらめき',           image: 'assets/scene_event_awaken.jpg',  note: '足・顎・回さないの3択' },
+    { id: 'sp_home_arc',  title: '調子が良くてゲーセンへ直行',     image: 'assets/scene_arcade.jpg',        note: '疲労そのまま練習効果2倍' },
+    { id: 'sp_mail',      title: '謎の郵便物',                     image: 'assets/scene_home.jpg',          note: '家練習時の3択イベント' },
+    { id: 'sp_dan8',      title: '八段 記念受験',                  image: 'assets/scene_event_awaken.jpg',  note: '七段合格後の強制イベント' },
+    { id: 'sp_kaiden',    title: 'そして3年後…皆伝挑戦',           image: 'assets/scene_event_awaken.jpg',  note: '十段合格後の3年後イベント' }
   ];
   const DAN_CODEX_LIST = [
     { key: 't1',   label: '段位認定 六段', note: 'pikosuke' },
     { key: 't2',   label: '段位認定 七段', note: 'THE PIKORI' },
     { key: 'dan8', label: '段位認定 八段', note: '記念受験合格' },
     { key: 't3',   label: '段位認定 九段', note: 'PIKORIBI' },
-    { key: 't4',   label: '段位認定 十段', note: 'pikoful lovely' }
+    { key: 't4',   label: '段位認定 十段', note: 'pikoful lovely' },
+    { key: 't5',   label: '段位認定 皆伝', note: 'pi冥ko' }
   ];
   const Codex = (() => {
     function empty() {
@@ -3752,13 +4084,13 @@
   window.IIDXCareer = {
     HAND_PRESETS, EXTRA_FINGERINGS, STAT_RANKS, READING_RANKS, GROWTH_TYPES, TIER_ORDER, MAX_TIER_IDX, ABILITY_FAMILIES, ABILITY_DEFS, BACKGROUNDS, GAME_TIPS, FOCUS_THEMES, ACTIONS, SoundEngine, Codex, SPECIAL_CODEX_EVENTS, DAN_CODEX_LIST,
     get EVENTS() { return EVENTS; },
-    getStatRankInfo, getReadingRankInfo, isAtRankGate, isAtReadingGate, getRankUpProb, applyStatGainWithGate, applyReadingGainWithGate, resolveSpecialChoice, applyDan8SurprisePass, evaluateBattleWinner, formatArrowTier, tryEarlyWeekBlueBonus,
-    parseAbilityId, getAbilityTier, getAbilityTierIndex, getAbilityDef, hasAbility, grantOrUpgradeAbility, upgradeRandomAbility, removeRandomRedAbility, grantRandomOfType,
+    getStatRankInfo, getReadingRankInfo, isAtRankGate, isAtReadingGate, getRankUpProb, applyStatGainWithGate, applyReadingGainWithGate, resolveSpecialChoice, buildMysteryMailEvent, applyDan8SurprisePass, applyKaiden3YearsGrowth, evaluateBattleWinner, formatArrowTier, tryEarlyWeekBlueBonus,
+    parseAbilityId, getAbilityTier, getAbilityTierIndex, getAbilityDef, hasAbility, grantOrUpgradeAbility, upgradeRandomAbility, upgradeDistinctAbilities, removeRandomRedAbility, grantRandomOfType,
     parseCSV, parseEventsCSV, evalEventCondition, applyEventEffect, reloadEventsFromCSV,
     TOURNAMENT_CHARTS, FREEPLAY_PRESETS, createTrainee, parseChart, computeChartKeyDensities,
     solveFingeringForTrainee, simulatePerformance, formatUnlearnedPatterns, isActionAllowed, AutoSave,
     escHtml, sanitizePlayerName, calcDanAchievementRate, getFinalPassedDanSummary, buildShareText,
-    applyUnlockChoice, resolveDay, calcTendonitisOnsetProb, resolveEndOfWeek, getDjLevel,
+    applyUnlockChoice, resolveDay, calcTendonitisOnsetProb, resolveEndOfWeek, getDjLevel, addFatigue,
     solveTwoBoneIK, solveThreeBoneIK, computeHandPose, buildFingerTimelines, evaluateFingerState, createSamplePros,
     renderAbilityCards: (t, rev = false) => renderAbilityCards(t, rev),
     renderTraitsContent: (t, rev = false) => renderTraitsContent(t, rev)
@@ -3963,13 +4295,16 @@
     $('tipsText').textContent = appState.currentTip;
   }
   function getSpeechLine(t) {
+    if (t.week === 29) return 'この週はすごく大切な気がする・・・';
     if (t.tendonitis) return '手首がちょっと痛むな…。無理せず回復を待とう。';
     if ((t.slumpWeeks || 0) > 0) return 'なんだか感覚がズレてるな…でも叩き続ければ掴める気がする。';
     if (t.fatigue >= 75) return 'かなり疲れてきたかも…少し休んだ方がいいかな？';
     if (t.week === 8) return 'いよいよ六段の段位認定！仕上げていこう！';
     if (t.week === 16) return '七段のTHE PIKORI、全力で食らいつくぞ！';
-    if (t.week === 24) return '九段のPIKORIBIは同時押し祭り。準備はバッチリだ！';
+    if (t.week === 24) return '九段のPIKORIBIは高速階段の嵐。準備はバッチリだ！';
     if (t.week === 32) return 'ついに最終試験・十段！頂点へ駆け上がろう！';
+    if ((((t.homeCount || 0) - (t.arcadeCount || 0)) / 10) >= 3) return '最近ずっと家練習ばかりだな…そろそろゲーセンが恋しい！';
+    if ((((t.arcadeCount || 0) - (t.homeCount || 0)) / 10) >= 3) return '最近ゲーセン通いばかりだな…たまには家練習が恋しいかも。';
     if (t.fatigue >= 45) return 'いい練習ができてる。体調も見つつ進めよう！';
     return '調子はバッチリ！今週もどんどん伸ばしていこう！';
   }
@@ -4176,14 +4511,34 @@
       if (res.unlockPrompt) {
         skipMode = false;
         SoundEngine.playSe('unlock');
-        const ef = res.unlockPrompt;
+        const choices = (Array.isArray(res.unlockPrompt.choices) && res.unlockPrompt.choices.length)
+          ? res.unlockPrompt.choices
+          : [res.unlockPrompt];
+        const promptText = choices.length >= 2
+          ? '「新しい運指をひらめいた！どれを習得してみようか？」'
+          : `「${choices[0].label} も押してみようかな？」`;
+        const btnsHtml = choices.map((c, idx) =>
+          `<button type="button" class="stage-choice-btn" data-unl="${idx}">${choices.length >= 2 ? (idx === 0 ? 'パターンA: ' : 'パターンB: ') : ''}${c.label} を習得する</button>`
+        ).join('') + `<button type="button" class="stage-choice-btn" id="btnUnlN">取得しない（今は見送る）</button>`;
         showDialogue(
           'assets/scene_event_awaken.jpg', `<span class="chip chip-gold">💡 ひらめき</span> 新運指（${curDay}日目）`,
-          `「${ef.label} も押してみようかな？」`, res.deltas,
-          `<button type="button" class="stage-choice-btn" id="btnUnlY">はい（習得する）</button><button type="button" class="stage-choice-btn" id="btnUnlN">いいえ（今は見送る）</button>`,
+          promptText, res.deltas, btnsHtml,
           () => {
-            $('btnUnlY').onclick = () => { const msg = applyUnlockChoice(t, ef, true); SoundEngine.playSe('rankUp'); t.historyLog.push(`第${t.week}週: ${msg}`); refreshUnifiedHud(); showDialogue('assets/scene_event_awaken.jpg', `<span>💡 新運指習得！</span>`, msg, [], `<button type="button" class="btn primary btn-sm" id="btnStageNext">次へ ▶</button>`, () => { $('btnStageNext').onclick = advanceDay; }, advanceDay); };
-            $('btnUnlN').onclick = () => { const msg = applyUnlockChoice(t, ef, false); SoundEngine.playSe('click'); refreshUnifiedHud(); showDialogue(ACTION_SCENE_IMAGES[actionId], `<span>${curDay}日目</span>`, msg, [], `<button type="button" class="btn primary btn-sm" id="btnStageNext">次へ ▶</button>`, () => { $('btnStageNext').onclick = advanceDay; }, advanceDay); };
+            $('stageDlgActions').querySelectorAll('[data-unl]').forEach(btn => btn.onclick = () => {
+              const ef = choices[Number(btn.dataset.unl)];
+              const msg = applyUnlockChoice(t, ef, true);
+              SoundEngine.playSe('rankUp');
+              t.historyLog.push(`第${t.week}週: ${msg}`);
+              Codex.recordTrainee(t);
+              refreshUnifiedHud();
+              showDialogue('assets/scene_event_awaken.jpg', `<span>💡 新運指習得！</span>`, msg, [], `<button type="button" class="btn primary btn-sm" id="btnStageNext">次へ ▶</button>`, () => { $('btnStageNext').onclick = advanceDay; }, advanceDay);
+            });
+            $('btnUnlN').onclick = () => {
+              const msg = applyUnlockChoice(t, res.unlockPrompt, false);
+              SoundEngine.playSe('click');
+              refreshUnifiedHud();
+              showDialogue(ACTION_SCENE_IMAGES[actionId], `<span>${curDay}日目</span>`, msg, [], `<button type="button" class="btn primary btn-sm" id="btnStageNext">次へ ▶</button>`, () => { $('btnStageNext').onclick = advanceDay; }, advanceDay);
+            };
           }
         );
         return;
@@ -4192,12 +4547,12 @@
         skipMode = false;
         SoundEngine.playSe('special');
         const se = res.specialEvent, seImg = se.image || ACTION_SCENE_IMAGES[actionId] || 'assets/scene_event_awaken.jpg';
-        const spMap = { dr_microswitch:'sp_dr', rival:'sp_rival', burglar:'sp_burglar', runaway:'sp_runaway', awakening:'sp_awakening' };
+        const spMap = { dr_microswitch:'sp_dr', rival:'sp_rival', burglar:'sp_burglar', runaway:'sp_runaway', awakening:'sp_awakening', arcade_crowd:'sp_crowd', master_movie:'sp_movie', scratch_eureka:'sp_scratch', home_to_arcade:'sp_home_arc', mystery_mail:'sp_mail' };
         if (spMap[se.kind]) Codex.recordEvent(spMap[se.kind]);
         if (se.autoApplied) {
           t.historyLog.push(`第${t.week}週: ${se.title}`);
           refreshUnifiedHud();
-          const autoChip = se.kind === 'burglar' ? '<span class="chip chip-red">🚨 珍事件</span>' : se.kind === 'runaway' ? '<span class="chip chip-gold">🏃 珍事件</span>' : '<span class="chip chip-gold">🌟 大開眼</span>';
+          const autoChip = se.kind === 'burglar' ? '<span class="chip chip-red">🚨 珍事件</span>' : se.kind === 'arcade_crowd' ? '<span class="chip chip-red">😵 ハプニング</span>' : se.kind === 'master_movie' ? '<span class="chip chip-gold">📼 レア発見</span>' : se.kind === 'home_to_arcade' ? '<span class="chip chip-gold">🔥 絶好調</span>' : se.kind === 'runaway' ? '<span class="chip chip-gold">🏃 珍事件</span>' : '<span class="chip chip-gold">🌟 大開眼</span>';
           showDialogue(seImg, `${autoChip} ${se.title}（${curDay}日目）`, se.text, res.deltas, `<button type="button" class="btn primary btn-sm" id="btnStageNext">次へ ▶</button>`, () => { $('btnStageNext').onclick = advanceDay; }, advanceDay);
         } else {
           showDialogue(
@@ -4351,6 +4706,46 @@
     renderBeat();
   }
 
+  function runKaiden3YearsSkit(onDone) {
+    const t = appState.trainee;
+    const beats = [
+      'そして3年後・・・',
+      'いよいよ皆伝に挑む',
+      'これまでの練習の成果をすべて出す時が来た'
+    ];
+    let idx = 0;
+    function renderBeat() {
+      const isLast = idx === beats.length - 1;
+      let extra = '';
+      if (isLast) {
+        SoundEngine.playSe('rankUp');
+        const res = applyKaiden3YearsGrowth(t, Math.random);
+        Codex.recordEvent('sp_kaiden');
+        Codex.recordTrainee(t);
+        t.historyLog.push('★ そして3年後…これまでの成果をすべて出し切り、皆伝「pi冥ko」へ挑む！');
+        const rkTxt = res.rankUps.length ? `<div style="margin-top:8px;font-size:12px;color:#b45309;font-weight:800;">★ランクUP: ${res.rankUps.slice(0,5).join(', ')}${res.rankUps.length>5?` 他${res.rankUps.length-5}件`:''}</div>` : '';
+        extra = `<div style="margin-top:10px;display:flex;gap:6px;justify-content:center;flex-wrap:wrap;"><span class="chip chip-gold">3年間の猛練習</span><span class="chip chip-blue">全能力大幅UP</span><span class="chip chip-blue">万全コンディション</span></div>${rkTxt}`;
+      } else {
+        SoundEngine.playSe('dan8Tick');
+      }
+      openModal(`
+        <div class="modal-title" style="font-size:20px;text-align:center;">👑 段位認定 皆伝</div>
+        <div class="modal-body" style="text-align:center;padding:22px 8px;min-height:102px;display:flex;flex-direction:column;justify-content:center;">
+          <div style="font-size:${idx===0?'22px':'18px'};font-weight:900;letter-spacing:${idx===0?'2px':'0'};">${beats[idx]}</div>
+          ${extra}
+        </div>
+        <div class="modal-actions" style="justify-content:center;">
+          <button class="btn primary btn-lg" id="btnKaidenStep">${isLast ? '👑 皆伝（pi冥ko）に挑む！ →' : '次へ ▶'}</button>
+        </div>
+      `);
+      $('btnKaidenStep').onclick = () => {
+        if (isLast) { closeModal(); onDone(); }
+        else { idx++; renderBeat(); }
+      };
+    }
+    renderBeat();
+  }
+
   function startTournament(tKey) {
     const t = appState.trainee, spec = TOURNAMENT_CHARTS[tKey];
     appState.currentTournKey = tKey;
@@ -4394,8 +4789,9 @@
             <div style="font-size:12px;text-align:center;">PGREAT <strong>${fin.pgreat}</strong> / GREAT <strong>${fin.great}</strong> / MISS <strong>${fin.miss}</strong> / MAX COMBO <strong>${fin.maxCombo}</strong></div>
             ${badges.length ? `<div style="display:flex;gap:5px;justify-content:center;margin-top:6px;flex-wrap:wrap;">${badges.join('')}</div>` : ''}
             ${fin.unlearnedMissCount > 0 ? `<div style="margin-top:8px;padding:7px 10px;border-radius:8px;background:var(--red-dim);border:1px solid #fca5a5;color:#991b1b;font-weight:800;font-size:12px;">未習得鍵盤MISS: ${fin.unlearnedMissCount}回${patStr?`（${patStr}）`:''}</div>` : ''}
+            ${(!fin.cleared && tKey === 't5') ? '<div style="margin-top:8px;padding:7px 10px;border-radius:8px;background:rgba(15,23,42,0.06);border:1px solid var(--border);color:var(--muted);font-weight:800;font-size:12px;text-align:center;">AIでも合格率1桁らしい・・・</div>' : ''}
           </div>
-          <div class="modal-actions"><button class="btn primary btn-lg" id="btnAfterTourn">${fin.cleared?(nxt?nxt.lbl:'結果画面へ →'):'結果画面へ →'}</button></div>
+          <div class="modal-actions"><button class="btn primary btn-lg" id="btnAfterTourn">${fin.cleared?(nxt?nxt.lbl:(tKey==='t4'?'次へ進む →':'結果画面へ →')):'結果画面へ →'}</button></div>
         `);
         $('btnAfterTourn').onclick = () => {
           closeModal();
@@ -4409,8 +4805,18 @@
             t.week=nxt.w; t.phase=nxt.p;
             t.historyLog.push(`★ ${spec.tournamentName}合格！（${fin.finalGauge}% / ${fin.djLevel}）`);
             renderTrainScreen(); showView('train');
-          } else if (fin.cleared && tKey === 't4') { t.status='won'; finishCareer(); }
-          else { t.status = `defeated_${tKey}`; finishCareer(); }
+          } else if (fin.cleared && tKey === 't4') {
+            t.historyLog.push(`★ ${spec.tournamentName}合格！（${fin.finalGauge}% / ${fin.djLevel}）`);
+            runKaiden3YearsSkit(() => startTournament('t5'));
+          } else if (fin.cleared && tKey === 't5') {
+            t.status = 'won_kaiden';
+            t.historyLog.push(`👑 ${spec.tournamentName}合格！（${fin.finalGauge}% / ${fin.djLevel}）`);
+            finishCareer();
+          } else if (!fin.cleared && tKey === 't5') {
+            t.status = 'defeated_t5';
+            t.historyLog.push(`${spec.tournamentName} 不合格（最終段位：十段）`);
+            finishCareer();
+          } else { t.status = `defeated_${tKey}`; finishCareer(); }
         };
       }
     );
@@ -4565,10 +4971,12 @@
     const t = appState.trainee;
     const summary = getFinalPassedDanSummary(t);
     const map = {
+      won_kaiden:        { chip:'chip-gold', label:'👑 皆伝合格', sub:'3年後の極限試験「pi冥ko」を制覇！伝説の片手プロ誕生！' },
+      defeated_t5:       { chip:'chip-gold', label:'十段合格（皆伝惜敗）', sub:'十段制覇！3年後の皆伝「pi冥ko」の壁は高かった…（AIでも合格率1桁らしい・・・）' },
       won:               { chip:'chip-gold', label:'十段合格', sub:'全32週の段位認定を完全制覇！' },
       defeated_t1:       { chip:'chip-red',  label:'六段不合格', sub:'基礎の熟練度と認識力を伸ばしてみよう。' },
       defeated_t2:       { chip:'chip-red',  label:'七段不合格', sub:'THE PIKORI の壁！北斗力とLv1運指がカギ。' },
-      defeated_t3:       { chip:'chip-red',  label:'九段不合格', sub:'同時押し攻略にはLv1/Lv2運指と高熟練度が必要！' },
+      defeated_t3:       { chip:'chip-red',  label:'九段不合格', sub:'高速階段攻略にはLv1/Lv2運指と高熟練度が必要！' },
       defeated_t4:       { chip:'chip-red',  label:'十段不合格', sub:'頂点まであと一歩！次は十段突破を狙おう。' },
       retired_injury:    { chip:'chip-red',  label:'怪我引退', sub:'無理は禁物。休息と気分転換を挟もう。' },
       retired_voluntary: { chip:'chip-muted',label:'自主引退', sub:'お疲れさまでした！' }
@@ -4647,7 +5055,7 @@
     }
 
     Codex.recordTrainee(t);
-    Codex.recordCareerEnd(t.status === 'won');
+    Codex.recordCareerEnd(t.status === 'won' || t.status === 'won_kaiden' || t.status === 'defeated_t5');
     const lr = p || la || null;
     await StorageAdapter.savePro({ id:t.id, name:t.name, createdAt:Date.now(), status:t.status, mastery:{...t.mastery}, hokuto:[...t.hokuto], form:t.form, reading:t.reading, tendonitis:false, growthType:t.growthType||'normal', abilities:[...t.abilities], backgrounds:[...t.backgrounds], hiddenAlcoholic:t.hiddenAlcoholic, hiddenFingerAffinity:[...t.hiddenFingerAffinity], lastResult:lr||null });
     if (p) await StorageAdapter.saveRanking({ id:`rank_${t.id}`, proId:t.id, name:t.name, tier:p.tier, tournamentName:summary.danLabel, songTitle:p.songTitle, cleared:true, gauge:p.finalGauge, finalEx:p.finalEx, rate:p.rate, achievement:summary.achievement, djLevel:p.djLevel, date:new Date().toLocaleDateString('ja-JP') });
