@@ -1112,7 +1112,10 @@
     <div class="page-center">
       <div class="title-stage">
         <div class="title-scrim">
-          <div style="margin-bottom:8px;"><span class="chip chip-blue">全32週・段位認定</span></div>
+          <div style="margin-bottom:8px; display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+            <span class="chip chip-blue">全32週・段位認定</span>
+            <span class="chip chip-gold" id="titlePlayCount">🎮 累計プレイ: ---</span>
+          </div>
           <h1>IIDX片手プレイ<br>プロ育成ver2.0</h1>
           <p>８週毎の段位認定を超え十段を超えられるか！？</p>
           <div id="resumeHint" class="hidden" style="margin-bottom:8px; font-size:12px; font-weight:800; color:#15803d;"></div>
@@ -1122,7 +1125,7 @@
             <button class="btn btn-lg hidden" id="btnGoFree">👀 フリー観戦</button>
             <button class="btn btn-lg hidden" id="btnGoBattle">⚔ 選手バトル</button>
             <button class="btn btn-lg hidden" id="btnGoCodex">📖 図鑑</button>
-            <button class="btn btn-lg hidden" id="btnGoRanking">🏆 ランキング</button>
+            <button class="btn btn-lg" id="btnGoRanking">🏆 ランキング</button>
           </div>
         </div>
         <div class="title-char-wrap">
@@ -1340,7 +1343,7 @@
           <button class="btn success btn-lg" id="btnEndRestart">🎮 もう一度育成する</button>
           <button class="btn btn-lg hidden" id="btnEndReplayFree">👀 フリー観戦</button>
           <button class="btn amber btn-lg hidden" id="btnEndBattle">⚔ 選手バトル</button>
-          <button class="btn btn-lg hidden" id="btnEndRanking">🏆 ランキング</button>
+          <button class="btn btn-lg" id="btnEndRanking">🏆 ランキング</button>
         </div>
         <div id="shareToast" class="share-toast hidden"></div>
       </div>
@@ -1351,10 +1354,12 @@
   <section id="viewRanking" class="view-container hidden">
     <div class="page-center">
       <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px; flex-wrap:wrap;">
-        <h2 style="margin:0; font-size:20px; font-weight:900; color:#123666;">🏆 ランキング ＆ 保存済み選手</h2>
-        <div style="display:flex; gap:6px;">
-          <button class="btn active" id="btnTabRank">大会スコア</button>
-          <button class="btn" id="btnTabPros">保存済み選手</button>
+        <h2 style="margin:0; font-size:20px; font-weight:900; color:#123666;">🏆 ランキング</h2>
+        <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+          <span class="chip chip-gold" id="rankPlayCount">🎮 累計プレイ: ---</span>
+          <button class="btn btn-sm" id="btnRankRefresh">↻ 更新</button>
+          <button class="btn hidden" id="btnTabRank">大会スコア</button>
+          <button class="btn hidden" id="btnTabPros">保存済み選手</button>
           <button class="btn" id="btnRankBack">← タイトルへ</button>
         </div>
       </div>
@@ -1682,10 +1687,16 @@
     const cleaned = String(raw ?? '').replace(/[\u0000-\u001F\u007F<>]/g, '').trim().slice(0, 16);
     return cleaned || fallback;
   }
-  const DEFAULT_FIREBASE_CONFIG = null;
+  const DEFAULT_FIREBASE_CONFIG = {
+    apiKey: 'AIzaSyA5ErmV_WbRmjFKe7zC9hjE_ETBawjzOfw',
+    projectId: 'iidx-onehand-career'
+  };
   const LS_RANKINGS = 'iidx_onehand_career_rankings_v1';
   const LS_PROS = 'iidx_onehand_career_pros_v1';
+  const LS_PLAYS = 'iidx_career_plays_v1';
   const LS_FB_CFG = 'iidx_career_fb_cfg_v1';
+  const VALID_DAN_LABELS = { 1: '六段', 2: '七段', 3: '九段', 4: '十段', 5: '皆伝' };
+  const ALLOWED_DAN_LIST = ['六段', '七段', '九段', '十段', '皆伝'];
 
   function loadFbConfig() {
     try {
@@ -1693,6 +1704,18 @@
       if (saved) { const p = JSON.parse(saved); if (p && p.projectId && p.apiKey) return p; }
     } catch (_) {}
     return DEFAULT_FIREBASE_CONFIG;
+  }
+  function normalizeRankingEntry(raw) {
+    const r = raw || {};
+    const tier = clamp(Math.round(Number(r.tier) || 1), 1, 5);
+    const danLabel = ALLOWED_DAN_LIST.includes(r.danLabel) ? r.danLabel : (VALID_DAN_LABELS[tier] || '六段');
+    const achRaw = typeof r.achievement === 'number' ? r.achievement : (typeof r.rate === 'number' ? r.rate * 100 : 0);
+    const achievement = clamp(Number((Number(achRaw) || 0).toFixed(1)), 0, 100);
+    const createdAt = Math.round(Number(r.createdAt) || Date.now());
+    const id = String(r.id || `rank_${createdAt}_${Math.floor(Math.random() * 1e6)}`).replace(/[^A-Za-z0-9_-]/g, '_').slice(0, 64);
+    const name = sanitizePlayerName(r.name, 'DJ SORA');
+    const date = String(r.date || new Date().toLocaleDateString('ja-JP')).slice(0, 20);
+    return { id, name, tier, danLabel, achievement, date, createdAt };
   }
   function toFsValue(v) {
     if (v === null || v === undefined) return { nullValue: null };
@@ -1716,28 +1739,124 @@
   }
   function safeLsRead(key, fb) { try { if (typeof localStorage === 'undefined') return fb; const r = localStorage.getItem(key); const p = r ? JSON.parse(r) : fb; return Array.isArray(p) ? p : fb; } catch (_) { return fb; } }
   function safeLsWrite(key, v) { try { if (typeof localStorage !== 'undefined') localStorage.setItem(key, JSON.stringify(v)); } catch (_) {} }
+  function safeLsReadNum(key) { try { if (typeof localStorage === 'undefined') return 0; return Math.max(0, Math.round(Number(localStorage.getItem(key)) || 0)); } catch (_) { return 0; } }
+  function safeLsWriteNum(key, v) { try { if (typeof localStorage !== 'undefined') localStorage.setItem(key, String(Math.max(0, Math.round(Number(v) || 0)))); } catch (_) {} }
   function sortRankings(rows) {
-    return [...rows].sort((a, b) => (b.tier||0)-(a.tier||0) || (b.cleared?1:0)-(a.cleared?1:0) || (b.finalEx||0)-(a.finalEx||0) || (b.gauge||0)-(a.gauge||0));
+    return [...rows].sort((a, b) =>
+      (Number(b.tier) || 0) - (Number(a.tier) || 0) ||
+      (Number(b.achievement) || 0) - (Number(a.achievement) || 0) ||
+      (Number(a.createdAt) || 0) - (Number(b.createdAt) || 0)
+    );
   }
   const StorageAdapter = {
+    _lastRankSource: 'local',
     getConfig() { return loadFbConfig(); },
     isCloud() { const c = loadFbConfig(); return Boolean(c && c.projectId && c.apiKey); },
-    _fsBase(col) { const c = loadFbConfig(); return `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(c.projectId)}/databases/(default)/documents/${col}`; },
+    _fsRoot() { const c = loadFbConfig(); return `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(c.projectId)}/databases/(default)/documents`; },
+    _fsBase(col) { return `${this._fsRoot()}/${col}`; },
     async _fsList(col) {
-      const c = loadFbConfig(), res = await fetch(`${this._fsBase(col)}?key=${encodeURIComponent(c.apiKey)}&pageSize=100`);
+      const c = loadFbConfig(), res = await fetch(`${this._fsBase(col)}?key=${encodeURIComponent(c.apiKey)}&pageSize=200`);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
       return (data.documents || []).map(doc => { const o = {}; for (const [k, v] of Object.entries(doc.fields || {})) o[k] = fromFsValue(v); return o; });
+    },
+    async _fsQueryRankings() {
+      const c = loadFbConfig();
+      const body = {
+        structuredQuery: {
+          from: [{ collectionId: 'iidx_rankings' }],
+          orderBy: [{ field: { fieldPath: 'tier' }, direction: 'DESCENDING' }],
+          limit: 200
+        }
+      };
+      const res = await fetch(`${this._fsRoot()}:runQuery?key=${encodeURIComponent(c.apiKey)}`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      const out = [];
+      for (const row of (Array.isArray(data) ? data : [])) {
+        if (row && row.document && row.document.fields) {
+          const o = {};
+          for (const [k, v] of Object.entries(row.document.fields)) o[k] = fromFsValue(v);
+          out.push(o);
+        }
+      }
+      return out;
     },
     async _fsSet(col, id, obj) {
       const c = loadFbConfig(), fields = {}; for (const [k, v] of Object.entries(obj)) fields[k] = toFsValue(v);
       const res = await fetch(`${this._fsBase(col)}/${encodeURIComponent(id)}?key=${encodeURIComponent(c.apiKey)}`, { method:'PATCH', headers:{'Content-Type':'application/json'}, body:JSON.stringify({fields}) });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
     },
-    async getRankings() { if (this.isCloud() && typeof fetch === 'function') { try { return sortRankings(await this._fsList('iidx_rankings')); } catch (_) {} } return sortRankings(safeLsRead(LS_RANKINGS, [])); },
-    async saveRanking(entry) { const l = safeLsRead(LS_RANKINGS, []); l.push(entry); safeLsWrite(LS_RANKINGS, sortRankings(l).slice(0, 100)); if (this.isCloud() && typeof fetch === 'function') { try { await this._fsSet('iidx_rankings', entry.id, entry); } catch (_) {} } },
-    async getPros() { if (this.isCloud() && typeof fetch === 'function') { try { const r = await this._fsList('iidx_pros'); if (r.length) return r.sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)); } catch (_) {} } return safeLsRead(LS_PROS, []).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)); },
-    async savePro(pro) { const l = safeLsRead(LS_PROS, []).filter(p => p.id !== pro.id); l.unshift(pro); safeLsWrite(LS_PROS, l.slice(0, 50)); if (this.isCloud() && typeof fetch === 'function') { try { await this._fsSet('iidx_pros', pro.id, pro); } catch (_) {} } }
+    async getRankings() {
+      if (this.isCloud() && typeof fetch === 'function') {
+        try {
+          const cloudRows = await this._fsQueryRankings();
+          this._lastRankSource = 'cloud';
+          return sortRankings(cloudRows.map(normalizeRankingEntry));
+        } catch (_) {
+          try {
+            const listRows = await this._fsList('iidx_rankings');
+            this._lastRankSource = 'cloud';
+            return sortRankings(listRows.map(normalizeRankingEntry));
+          } catch (__) {}
+        }
+      }
+      this._lastRankSource = 'local';
+      return sortRankings(safeLsRead(LS_RANKINGS, []).map(normalizeRankingEntry));
+    },
+    async saveRanking(rawEntry) {
+      const entry = normalizeRankingEntry(rawEntry);
+      const l = safeLsRead(LS_RANKINGS, []).filter(x => x.id !== entry.id);
+      l.push(entry);
+      safeLsWrite(LS_RANKINGS, sortRankings(l).slice(0, 100));
+      if (this.isCloud() && typeof fetch === 'function') {
+        try {
+          await this._fsSet('iidx_rankings', entry.id, entry);
+          return true;
+        } catch (_) { return false; }
+      }
+      return false;
+    },
+    async getPlayCount() {
+      if (this.isCloud() && typeof fetch === 'function') {
+        try {
+          const c = loadFbConfig();
+          const res = await fetch(`${this._fsRoot()}/iidx_stats/global?key=${encodeURIComponent(c.apiKey)}`);
+          if (res.status === 404) return 0;
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          const plays = data && data.fields ? Math.max(0, Math.round(Number(fromFsValue(data.fields.plays)) || 0)) : 0;
+          safeLsWriteNum(LS_PLAYS, plays);
+          return plays;
+        } catch (_) {}
+      }
+      return safeLsReadNum(LS_PLAYS);
+    },
+    async incrementPlayCount() {
+      safeLsWriteNum(LS_PLAYS, safeLsReadNum(LS_PLAYS) + 1);
+      if (this.isCloud() && typeof fetch === 'function') {
+        try {
+          const c = loadFbConfig();
+          const body = {
+            writes: [{
+              transform: {
+                document: `projects/${c.projectId}/databases/(default)/documents/iidx_stats/global`,
+                fieldTransforms: [{ fieldPath: 'plays', increment: { integerValue: '1' } }]
+              }
+            }]
+          };
+          const res = await fetch(`${this._fsRoot()}:commit?key=${encodeURIComponent(c.apiKey)}`, {
+            method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
+          });
+          return res.ok;
+        } catch (_) { return false; }
+      }
+      return false;
+    },
+    async getPros() { return safeLsRead(LS_PROS, []).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)); },
+    async savePro(pro) { const l = safeLsRead(LS_PROS, []).filter(p => p.id !== pro.id); l.unshift(pro); safeLsWrite(LS_PROS, l.slice(0, 50)); }
   };
 
   // Local-only AutoSave for active career recovery (survives accidental pull-to-refresh / reload)
@@ -4089,7 +4208,7 @@
     parseAbilityId, getAbilityTier, getAbilityTierIndex, getAbilityDef, hasAbility, grantOrUpgradeAbility, upgradeRandomAbility, upgradeDistinctAbilities, removeRandomRedAbility, grantRandomOfType,
     parseCSV, parseEventsCSV, evalEventCondition, applyEventEffect, reloadEventsFromCSV,
     TOURNAMENT_CHARTS, FREEPLAY_PRESETS, createTrainee, parseChart, computeChartKeyDensities,
-    solveFingeringForTrainee, simulatePerformance, formatUnlearnedPatterns, isActionAllowed, AutoSave,
+    solveFingeringForTrainee, simulatePerformance, formatUnlearnedPatterns, isActionAllowed, AutoSave, StorageAdapter, normalizeRankingEntry, sortRankings,
     escHtml, sanitizePlayerName, calcDanAchievementRate, getFinalPassedDanSummary, buildShareText,
     applyUnlockChoice, resolveDay, calcTendonitisOnsetProb, resolveEndOfWeek, getDjLevel, addFatigue,
     solveTwoBoneIK, solveThreeBoneIK, computeHandPose, buildFingerTimelines, evaluateFingerState, createSamplePros,
@@ -4133,11 +4252,19 @@
       if (hint) hint.classList.add('hidden');
     }
   }
+  async function refreshTitlePlayCount() {
+    try {
+      const n = await StorageAdapter.getPlayCount();
+      const txt = `🎮 累計プレイ: ${Number(n || 0).toLocaleString('ja-JP')}回`;
+      if ($('titlePlayCount')) $('titlePlayCount').textContent = txt;
+      if ($('rankPlayCount')) $('rankPlayCount').textContent = txt;
+    } catch (_) {}
+  }
   function showView(name) {
     if (appState.weekRunning && name !== 'train') setStageIdleMode();
     tournVP.stop(); freeVP.stop(); stopBattleLoop();
     for (const [k, el] of Object.entries(views)) el.classList.toggle('hidden', k !== name);
-    if (name === 'title') refreshResumeButton();
+    if (name === 'title') { refreshResumeButton(); refreshTitlePlayCount(); }
     if (name === 'train') SoundEngine.setBgm(appState.weekRunning ? 'event' : 'train');
     else if (name === 'tournament' || name === 'free') SoundEngine.setBgm('none');
     else if (name === 'battle') SoundEngine.setBgm('dan', 150);
@@ -5059,20 +5186,60 @@
     Codex.recordCareerEnd(t.status === 'won' || t.status === 'won_kaiden' || t.status === 'defeated_t5');
     const lr = p || la || null;
     await StorageAdapter.savePro({ id:t.id, name:t.name, createdAt:Date.now(), status:t.status, mastery:{...t.mastery}, hokuto:[...t.hokuto], form:t.form, reading:t.reading, tendonitis:false, growthType:t.growthType||'normal', abilities:[...t.abilities], backgrounds:[...t.backgrounds], hiddenAlcoholic:t.hiddenAlcoholic, hiddenFingerAffinity:[...t.hiddenFingerAffinity], lastResult:lr||null });
-    if (p) await StorageAdapter.saveRanking({ id:`rank_${t.id}`, proId:t.id, name:t.name, tier:p.tier, tournamentName:summary.danLabel, songTitle:p.songTitle, cleared:true, gauge:p.finalGauge, finalEx:p.finalEx, rate:p.rate, achievement:summary.achievement, djLevel:p.djLevel, date:new Date().toLocaleDateString('ja-JP') });
+    if (p && !t._rankSaved) {
+      t._rankSaved = true;
+      const savedCloud = await StorageAdapter.saveRanking({
+        id: `rank_${t.id}`,
+        name: t.name,
+        tier: p.tier,
+        danLabel: summary.danLabel,
+        achievement: summary.achievementPct,
+        date: new Date().toLocaleDateString('ja-JP'),
+        createdAt: Date.now()
+      });
+      if (savedCloud) showShareToast('🏆 ランキングに登録しました！');
+    }
     if ($('btnEndReplayFree')) $('btnEndReplayFree').onclick = () => openFreePlay(t.id);
     if ($('btnEndBattle')) $('btnEndBattle').onclick = () => openBattleView(t.id);
     showView('ending');
   }
 
   async function openRankingView(tab = 'rankings') {
-    appState.rankTab = tab; $('btnTabRank').classList.toggle('active', tab==='rankings'); $('btnTabPros').classList.toggle('active', tab==='pros');
-    showView('ranking'); const box = $('rankContent'); box.innerHTML = `<div style="color:var(--muted);padding:16px;text-align:center;">読み込み中…</div>`;
+    appState.rankTab = tab;
+    if ($('btnTabRank')) $('btnTabRank').classList.toggle('active', tab==='rankings');
+    if ($('btnTabPros')) $('btnTabPros').classList.toggle('active', tab==='pros');
+    showView('ranking');
+    const box = $('rankContent');
+    box.innerHTML = `<div style="color:var(--muted);padding:16px;text-align:center;">読み込み中…</div>`;
     if (tab === 'rankings') {
-      const rows = await StorageAdapter.getRankings();
-      if (!rows.length) { box.innerHTML = `<div style="color:var(--muted);padding:24px;text-align:center;">まだ記録がありません。</div>`; return; }
-      box.innerHTML = `<div class="table-scroll"><table class="data-table"><thead><tr><th>#</th><th>名前</th><th>段位</th><th>結果</th><th>EX</th><th>達成率 / LV</th><th>日付</th><th></th></tr></thead><tbody>${rows.map((r,i)=>`<tr><td><strong>${i+1}</strong></td><td><strong>${escHtml(r.name)}</strong></td><td>${escHtml(r.tournamentName)}</td><td><span class="chip ${r.cleared?'chip-green':'chip-red'}">${r.cleared?'合格':'不合格'} ${Number(r.gauge)||0}%</span></td><td><strong>${Number(r.finalEx)||0}</strong></td><td>${((typeof r.achievement==='number'?r.achievement:r.rate||0)*100).toFixed(1)}% <span class="chip chip-gold">${escHtml(r.djLevel)}</span></td><td style="color:var(--muted);">${escHtml(r.date||'')}</td><td><button class="btn btn-sm" data-watch="${escHtml(r.proId||'')}">観戦</button></td></tr>`).join('')}</tbody></table></div>`;
-      box.querySelectorAll('[data-watch]').forEach(b => b.onclick = () => openFreePlay(b.dataset.watch || null));
+      const [rows, plays] = await Promise.all([StorageAdapter.getRankings(), StorageAdapter.getPlayCount()]);
+      const playTxt = `🎮 累計プレイ: ${Number(plays || 0).toLocaleString('ja-JP')}回`;
+      if ($('rankPlayCount')) $('rankPlayCount').textContent = playTxt;
+      if ($('titlePlayCount')) $('titlePlayCount').textContent = playTxt;
+      const counts = { '皆伝': 0, '十段': 0, '九段': 0, '七段': 0, '六段': 0 };
+      for (const r of rows) { if (counts[r.danLabel] !== undefined) counts[r.danLabel]++; }
+      const srcNote = StorageAdapter._lastRankSource === 'cloud'
+        ? `<span style="font-size:11px;color:#15803d;font-weight:800;">● みんなの結果（上位100件表示）</span>`
+        : `<span style="font-size:11px;color:#b45309;font-weight:800;">● オフライン（この端末の記録）</span>`;
+      const summaryBar = `
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+          <div style="display:flex;gap:5px;flex-wrap:wrap;">
+            <span class="chip chip-gold">皆伝 ${counts['皆伝']}</span>
+            <span class="chip chip-red">十段 ${counts['十段']}</span>
+            <span class="chip chip-cyan">九段 ${counts['九段']}</span>
+            <span class="chip chip-blue">七段 ${counts['七段']}</span>
+            <span class="chip chip-muted">六段 ${counts['六段']}</span>
+          </div>
+          ${srcNote}
+        </div>
+      `;
+      if (!rows.length) {
+        box.innerHTML = summaryBar + `<div style="color:var(--muted);padding:24px;text-align:center;">まだ記録がありません。六段以上を突破すると自動で載ります！</div>`;
+        return;
+      }
+      const danChipCls = d => d==='皆伝'?'chip-gold':d==='十段'?'chip-red':d==='九段'?'chip-cyan':d==='七段'?'chip-blue':'chip-muted';
+      const top = rows.slice(0, 100);
+      box.innerHTML = summaryBar + `<div class="table-scroll"><table class="data-table"><thead><tr><th>順位</th><th>DJNAME</th><th>最終段位</th><th>達成率</th><th>日付</th></tr></thead><tbody>${top.map((r,i)=>`<tr><td><strong>${i+1}</strong></td><td><strong>${escHtml(r.name)}</strong></td><td><span class="chip ${danChipCls(r.danLabel)}">${escHtml(r.danLabel)}</span></td><td><strong>${Number(r.achievement||0).toFixed(1)}%</strong></td><td style="color:var(--muted);">${escHtml(r.date||'')}</td></tr>`).join('')}</tbody></table></div>`;
     } else {
       const all = [...(await StorageAdapter.getPros()), ...createSamplePros()];
       box.innerHTML = `<div class="table-scroll"><table class="data-table"><thead><tr><th>名前</th><th>背景</th><th>認識力</th><th>フォーム</th><th>特能</th><th></th></tr></thead><tbody>${all.map(p=>`<tr><td><strong>${escHtml(p.name)}</strong></td><td>${renderBgBadge(p)||'—'}</td><td>${renderReadingRankBadge(p.reading||0,true)}</td><td>${renderRankBadge(p.form||0)}</td><td><div class="trait-list">${renderAbilityCards(p,true)}</div></td><td><button class="btn btn-sm primary" data-pro="${escHtml(p.id)}">観戦</button></td></tr>`).join('')}</tbody></table></div>`;
@@ -5336,7 +5503,17 @@
   $('btnNavRank').onclick = () => { SoundEngine.playSe('click'); openRankingView('rankings'); };
   $('btnStorageCfg').onclick = () => { SoundEngine.playSe('click'); openStorageModal(); };
   $('btnEntryBack').onclick = () => { SoundEngine.playSe('click'); showView('title'); };
-  $('btnConfirmEntry').onclick = () => { SoundEngine.playSe('click'); appState.trainee.name = sanitizePlayerName($('entryNameInput').value, appState.trainee.name); saveCurrentProgress(null); renderTrainScreen(); showView('train'); };
+  $('btnConfirmEntry').onclick = () => {
+    SoundEngine.playSe('click');
+    appState.trainee.name = sanitizePlayerName($('entryNameInput').value, appState.trainee.name);
+    if (!appState.trainee._playCounted) {
+      appState.trainee._playCounted = true;
+      StorageAdapter.incrementPlayCount();
+    }
+    saveCurrentProgress(null);
+    renderTrainScreen();
+    showView('train');
+  };
   if ($('btnResumeCareer')) $('btnResumeCareer').onclick = () => {
     const saved = AutoSave.load();
     if (!saved) { refreshResumeButton(); return; }
@@ -5374,7 +5551,8 @@
   $('btnTSound').onclick = e => { const n=!tournVP.sound; tournVP.setSound(n); e.currentTarget.classList.toggle('active',n); e.currentTarget.textContent=n?'🔊 音ON':'🔇 音OFF'; };
   document.querySelectorAll('[data-tspeed]').forEach(b=>b.onclick=()=>{tournVP.speed=Number(b.dataset.tspeed);document.querySelectorAll('[data-tspeed]').forEach(x=>x.classList.toggle('active',x===b));});
   $('btnTSkip').onclick = () => tournVP.skipToEnd();
-  $('btnEndRanking').onclick = () => openRankingView('rankings');
+  $('btnEndRanking').onclick = () => { SoundEngine.playSe('click'); openRankingView('rankings'); };
+  if ($('btnRankRefresh')) $('btnRankRefresh').onclick = () => { SoundEngine.playSe('click'); openRankingView('rankings'); };
   $('btnEndRestart').onclick = startNewCareer;
   $('btnTabRank').onclick = () => openRankingView('rankings');
   $('btnTabPros').onclick = () => openRankingView('pros');
@@ -5416,6 +5594,7 @@
   syncAudioButtons();
   updateStorageBadge();
   refreshResumeButton();
+  refreshTitlePlayCount();
 })();
 </script>
 </body>
