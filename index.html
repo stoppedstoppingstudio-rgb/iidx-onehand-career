@@ -638,10 +638,37 @@
   .battle-banner { text-align: center; padding: 10px 14px; border-radius: 12px; background: linear-gradient(135deg, #fef08a, #fde047); border: 2px solid #eab308; color: #451a03; font-weight: 900; font-size: 16px; margin-bottom: 10px; }
 
   .lbl-short { display: none; }
+  .wk-short { display: none; }
+  .fc-short { display: none; }
   .train-visual-stage { display: contents; }
   .train-top-wrap { position: relative; z-index: 10; }
   .mobile-stat-hint { display: none; }
   .sp-short { display: none; }
+  .stage-status-alerts { display: none; }
+
+  /* Focus Radio Indicator (clear tap target on PC & Mobile) */
+  .focus-btn { display: inline-flex; align-items: center; justify-content: center; gap: 4px; }
+  .focus-radio {
+    width: 11px; height: 11px; border-radius: 50%;
+    border: 1.5px solid #94a3b8; background: #fff;
+    display: inline-block; flex-shrink: 0; position: relative;
+  }
+  .focus-btn.selected .focus-radio { border-color: #0284c7; }
+  .focus-btn.selected .focus-radio::after {
+    content: ""; position: absolute; inset: 2px; border-radius: 50%; background: #0284c7;
+  }
+
+  /* Mobile Stat Detail Modal (zero clipping on narrow screens) */
+  .modal-stat-stack { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 100%; margin-bottom: 10px; }
+  .modal-stat-stack .summary-strip { display: flex; flex-direction: row; flex-wrap: nowrap; width: 100%; justify-content: center; gap: 5px; }
+  .modal-stat-stack .mini-stat { flex: 1; justify-content: center; padding: 4px 5px; font-size: 11px; width: auto; }
+  .modal-stat-stack .lbl-short { display: none; }
+  .modal-stat-stack .lbl-full { display: inline; }
+  .modal-stat-stack .modal-kb-wrap { width: 100%; }
+  .modal-stat-stack .iidx-kb { width: 100%; padding: 6px 5px; }
+  .modal-stat-stack .kb-row { width: 100%; gap: 4px; }
+  .modal-stat-stack .kb-key { flex: 1; width: auto; max-width: 68px; min-width: 0; min-height: 44px; padding: 3px 2px; }
+  .modal-stat-stack .kb-f-badge { font-size: 9px; padding: 1px 3px; }
 
   @media (min-width: 769px) and (max-width: 980px) {
     .train-fullscreen { height: auto; min-height: calc(100vh - 44px); min-height: calc(100dvh - 44px); overflow-y: auto; }
@@ -669,16 +696,18 @@
     .modal { padding: 14px 14px; }
 
     /* Compact Header */
+    .app-shell { min-height: var(--app-h, 100dvh); }
     .global-bar { padding: 2px 8px; gap: 6px; height: 38px; min-height: 38px; flex-wrap: nowrap; }
     .brand { font-size: 12.5px; gap: 5px; white-space: nowrap; }
     .brand-badge { font-size: 9.5px; padding: 1px 5px; }
     .bar-right { gap: 4px; flex-wrap: nowrap; }
     .global-bar .btn-sm { min-height: 28px; padding: 2px 8px; font-size: 11px; white-space: nowrap; }
 
-    /* Fixed 1-Screen 3-Band Training Stage (Zero Scroll) */
+    /* Fixed 1-Screen 3-Band Training Stage (Exact Visible Viewport) */
     .train-fullscreen {
-      height: calc(100vh - 38px);
-      height: calc(100dvh - 38px);
+      flex: 0 0 auto;
+      height: calc(var(--app-h, 100dvh) - 38px);
+      max-height: calc(var(--app-h, 100dvh) - 38px);
       min-height: 0;
       overflow: hidden;
       display: flex;
@@ -707,13 +736,19 @@
       gap: 3px 6px;
     }
     .hud-left { min-width: 0; width: auto; gap: 2px; }
-    .hud-row { gap: 5px; flex-wrap: nowrap; overflow: hidden; }
-    .hud-name { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 96px; flex-shrink: 0; }
+    .hud-row { gap: 4px 5px; flex-wrap: wrap; overflow: visible; align-items: center; }
+    .hud-name { font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 92px; flex-shrink: 0; }
     .hud-week { font-size: 9.5px; padding: 1px 5px; white-space: nowrap; flex-shrink: 0; }
-    .fatigue-meter { width: 76px; gap: 3px; flex-shrink: 0; }
-    .fatigue-meter span { font-size: 9.5px !important; min-width: auto !important; }
-    .fatigue-meter .bar-track { height: 7px; }
-    #trainTendonBadge, #trainSlumpBadge { font-size: 9px; padding: 1px 4px; white-space: nowrap; }
+    .wk-full { display: none; }
+    .wk-short { display: inline; }
+    .fatigue-meter {
+      width: auto; gap: 3px; flex-shrink: 0;
+      padding: 1px 6px; border-radius: 999px;
+      background: #f1f5f9; border: 1px solid var(--border);
+    }
+    .fatigue-meter span { font-size: 10px !important; min-width: auto !important; }
+    .fatigue-meter .bar-track { display: none; }
+    #trainTendonBadge, #trainSlumpBadge { font-size: 9px; padding: 1px 5px; white-space: nowrap; }
     .unified-hud .traits-frame {
       padding: 2px 5px;
       flex-wrap: nowrap;
@@ -772,10 +807,26 @@
       display: block;
       position: relative;
       flex: 1 1 0;
-      min-height: 150px;
+      min-height: 105px;
       width: 100%;
       overflow: hidden;
       background: #0f172a;
+    }
+    .stage-status-alerts {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 4px;
+      position: absolute;
+      top: 6px;
+      left: 6px;
+      z-index: 6;
+      pointer-events: none;
+    }
+    .stage-status-alerts .chip {
+      font-size: 10.5px;
+      padding: 2px 7px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
     }
     .train-bg-img {
       position: absolute;
@@ -900,24 +951,30 @@
     }
     .planner-dock > div:first-child .dock-label { display: none; }
     .focus-grid { grid-template-columns: repeat(4, 1fr); gap: 3px; }
+    .fc-full { display: none; }
+    .fc-short { display: inline; }
     .focus-btn {
-      min-height: 32px;
-      padding: 3px 2px;
+      min-height: 30px;
+      padding: 2px 3px;
       font-size: 9.5px;
-      line-height: 1.15;
+      line-height: 1.1;
       border-radius: 6px;
+      gap: 3px;
+      white-space: nowrap;
     }
-    .planner-right { gap: 4px; }
-    .planner-right .dock-label { margin-bottom: 0; font-size: 10.5px; }
-    .planner-right .dock-label .btn-sm { min-height: 24px; padding: 1px 7px; font-size: 10px; border-radius: 6px; }
-    .week-slots { gap: 3px; }
-    .day-slot { min-height: 32px; padding: 2px 1px; border-radius: 6px; }
+    .focus-radio { width: 9.5px; height: 9.5px; }
+    .focus-btn.selected .focus-radio::after { inset: 1.5px; }
+    .planner-right { gap: 3px; }
+    .planner-right .dock-label { margin-bottom: 0; font-size: 10px; }
+    .planner-right .dock-label .btn-sm { min-height: 22px; padding: 1px 6px; font-size: 9.5px; border-radius: 6px; }
+    .week-slots { gap: 2.5px; }
+    .day-slot { min-height: 30px; padding: 1px 1px; border-radius: 6px; }
     .slot-num { font-size: 8px; }
     .slot-act { font-size: 8.5px; }
     .action-row { flex-direction: column; gap: 4px; }
-    .action-palette { grid-template-columns: 1fr 1fr; gap: 4px; }
-    .act-btn { min-height: 34px; padding: 4px 6px; font-size: 11px; border-radius: 8px; }
-    #btnExecuteWeek { min-height: 36px; padding: 6px 12px; font-size: 13px; width: 100%; }
+    .action-palette { grid-template-columns: 1fr 1fr; gap: 3.5px; }
+    .act-btn { min-height: 32px; padding: 3px 5px; font-size: 10.5px; border-radius: 7px; }
+    #btnExecuteWeek { min-height: 34px; padding: 5px 12px; font-size: 12.5px; width: 100%; }
 
     /* Compact Event Dialogue Box */
     .stage-dialogue {
@@ -1124,6 +1181,10 @@
       <div class="train-visual-stage">
         <img class="train-bg-img" id="trainBgImg" src="./assets/bg_studio.jpg" alt="背景">
         <img class="train-idle-char" id="trainIdleChar" src="./assets/char_trainee.png" alt="キャラクター">
+        <div class="stage-status-alerts">
+          <span id="stageTendonAlert" class="chip chip-red hidden">⚠ 腱鞘炎中</span>
+          <span id="stageSlumpAlert" class="chip chip-cyan hidden">💧 スランプ中</span>
+        </div>
         <div class="train-speech" id="trainSpeech">よし、今日も頑張ろう！</div>
       </div>
 
@@ -1147,7 +1208,7 @@
               </div>
               <div class="planner-right">
                 <div class="dock-label">
-                  <span>7日間のメニュー（<span id="selectedCountLbl">0 / 7日</span>）</span>
+                  <span>7日のメニュー（下の4つから選択） <strong id="selectedCountLbl">0/7</strong></span>
                   <span style="display:flex; gap:5px;">
                     <button type="button" class="btn btn-sm" id="btnSlotUndo">戻す</button>
                     <button type="button" class="btn btn-sm" id="btnSlotClear">クリア</button>
@@ -3841,9 +3902,9 @@
     const t = appState.trainee; if (!t) return;
     openModal(`
       <div class="modal-title">📊 能力・鍵盤詳細（${escHtml(t.name)}）</div>
-      <div class="stat-kb-pair" style="justify-content:center; margin-bottom:10px;">
-        <div class="summary-strip vertical">${renderSummaryStrip(t)}</div>
-        <div>${renderKeyboardDiagram(t, false)}</div>
+      <div class="modal-stat-stack">
+        <div class="summary-strip">${renderSummaryStrip(t)}</div>
+        <div class="modal-kb-wrap">${renderKeyboardDiagram(t, false)}</div>
       </div>
       <div class="traits-frame">
         <span class="traits-frame-label">特性</span>
@@ -3902,16 +3963,22 @@
   function refreshUnifiedHud() {
     const t = appState.trainee; if (!t) return;
     $('trainNameLbl').textContent = t.name;
-    $('trainWeekLbl').textContent = `第${Math.ceil(t.week/8)}フェーズ 第${t.week}週 / 全32週`;
+    $('trainWeekLbl').innerHTML = `<span class="wk-full">第${Math.ceil(t.week/8)}フェーズ </span>第${t.week}週<span class="wk-full"> / 全32週</span><span class="wk-short">/32</span>`;
     $('trainSummaryStrip').innerHTML = renderSummaryStrip(t);
     $('trainTraitChips').innerHTML = renderTraitsContent(t, false);
     $('trainKb').innerHTML = renderKeyboardDiagram(t, true);
     const fc = t.fatigue >= 80 ? '#dc2626' : t.fatigue >= 55 ? '#f59e0b' : '#16a34a';
+    const ftc = t.fatigue >= 80 ? '#dc2626' : t.fatigue >= 55 ? '#b45309' : '#15803d';
     $('trainFatigueBar').style.width = `${clamp(t.fatigue,0,100)}%`;
     $('trainFatigueBar').style.background = fc;
     $('trainFatigueVal').textContent = String(Math.round(t.fatigue));
-    $('trainTendonBadge').classList.toggle('hidden', !t.tendonitis);
-    $('trainSlumpBadge').classList.toggle('hidden', !((t.slumpWeeks || 0) > 0));
+    $('trainFatigueVal').style.color = ftc;
+    const isTend = Boolean(t.tendonitis);
+    const isSlump = (t.slumpWeeks || 0) > 0;
+    $('trainTendonBadge').classList.toggle('hidden', !isTend);
+    $('trainSlumpBadge').classList.toggle('hidden', !isSlump);
+    if ($('stageTendonAlert')) $('stageTendonAlert').classList.toggle('hidden', !isTend);
+    if ($('stageSlumpAlert')) $('stageSlumpAlert').classList.toggle('hidden', !isSlump);
     $('trainSpeech').textContent = getSpeechLine(t);
   }
   function startNewCareer() {
@@ -3931,7 +3998,8 @@
   function renderTrainScreen() {
     refreshUnifiedHud();
     shuffleTip();
-    $('focusGrid').innerHTML = FOCUS_THEMES.map(ft => `<button type="button" class="focus-btn ${appState.selectedFocus===ft.id?'selected':''}" data-focus="${ft.id}">${ft.label}</button>`).join('');
+    const focusShortMap = { finger_push: '指押し', hokuto_push: '北斗', form_sight: 'フォーム', research: '運指研究' };
+    $('focusGrid').innerHTML = FOCUS_THEMES.map(ft => `<button type="button" class="focus-btn ${appState.selectedFocus===ft.id?'selected':''}" data-focus="${ft.id}"><span class="focus-radio" aria-hidden="true"></span><span class="fc-full">${ft.label}</span><span class="fc-short">${focusShortMap[ft.id] || ft.label}</span></button>`).join('');
     $('focusGrid').querySelectorAll('[data-focus]').forEach(b => b.onclick = () => { SoundEngine.playSe('click'); appState.selectedFocus = b.dataset.focus; renderTrainScreen(); });
 
     const slots = [];
@@ -3946,7 +4014,7 @@
     $('actionPalette').innerHTML = ACTIONS.map(a => `<button type="button" class="act-btn ${a.cat}" data-act="${a.id}" ${appState.selectedDays.length>=7?'disabled':''}>${a.label}</button>`).join('');
     $('actionPalette').querySelectorAll('[data-act]').forEach(b => b.onclick = () => { if (appState.selectedDays.length < 7) { SoundEngine.playSe('slotAdd'); appState.selectedDays.push(b.dataset.act); renderTrainScreen(); } });
 
-    $('selectedCountLbl').textContent = `${appState.selectedDays.length} / 7日`;
+    $('selectedCountLbl').textContent = `${appState.selectedDays.length}/7`;
     $('btnExecuteWeek').disabled = appState.selectedDays.length !== 7;
   }
 
@@ -4809,6 +4877,18 @@
   $('btnFSound').onclick = e => { const n=!freeVP.sound; freeVP.setSound(n); e.currentTarget.classList.toggle('active',n); e.currentTarget.textContent=n?'🔊 音ON':'🔇 音OFF'; };
   document.querySelectorAll('[data-fspeed]').forEach(b=>b.onclick=()=>{freeVP.speed=Number(b.dataset.fspeed);document.querySelectorAll('[data-fspeed]').forEach(x=>x.classList.toggle('active',x===b));});
 
+  function syncViewportHeight() {
+    if (typeof window !== 'undefined' && typeof document !== 'undefined' && document.documentElement && document.documentElement.style && window.innerHeight > 0) {
+      document.documentElement.style.setProperty('--app-h', `${window.innerHeight}px`);
+    }
+  }
+  syncViewportHeight();
+  if (typeof window !== 'undefined' && window.addEventListener) {
+    window.addEventListener('resize', syncViewportHeight);
+    if (window.visualViewport && window.visualViewport.addEventListener) {
+      window.visualViewport.addEventListener('resize', syncViewportHeight);
+    }
+  }
   syncAudioButtons();
   updateStorageBadge();
 })();
