@@ -2866,7 +2866,8 @@
         else if (judge==='GREAT') { great++; combo++; gauge = Math.min(100, gauge+adjGainGR); hitAssign.set(k,f); }
         else {
           miss++; combo = 0;
-          const missDrop = gauge <= 30 ? 3.9 * lowDropMult : 6.0;
+          const baseDrop = gauge <= 10 ? 2.8 : gauge <= 20 ? 3.3 : gauge <= 30 ? 3.8 : 6.0;
+          const missDrop = gauge <= 30 ? baseDrop * lowDropMult : baseDrop;
           gauge = Math.max(0, gauge - missDrop);
         }
         if (combo > maxCombo) maxCombo = combo;
