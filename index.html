@@ -35,6 +35,7 @@
     margin: 0;
     padding: 0;
     min-height: 100%;
+    overscroll-behavior-y: contain;
     background: var(--bg-grad);
     background-attachment: fixed;
     color: var(--text);
@@ -710,6 +711,7 @@
       max-height: calc(var(--app-h, 100dvh) - 38px);
       min-height: 0;
       overflow: hidden;
+      overscroll-behavior: none;
       display: flex;
       flex-direction: column;
       justify-content: flex-start;
@@ -1096,7 +1098,9 @@
           <div style="margin-bottom:8px;"><span class="chip chip-blue">全32週・段位認定</span></div>
           <h1>IIDX 片手プレイ<br>プロ育成</h1>
           <p>32週間で新人の右手を鍛え上げ、<br>「六段」〜「十段」の段位認定完全制覇を目指そう！</p>
+          <div id="resumeHint" class="hidden" style="margin-bottom:8px; font-size:12px; font-weight:800; color:#15803d;"></div>
           <div class="title-actions">
+            <button class="btn success btn-lg hidden" id="btnResumeCareer">▶ 続きから再開</button>
             <button class="btn primary btn-lg" id="btnStartNew">🎮 育成スタート</button>
             <button class="btn btn-lg hidden" id="btnGoFree">👀 フリー観戦</button>
             <button class="btn btn-lg hidden" id="btnGoBattle">⚔ 選手バトル</button>
@@ -1700,6 +1704,53 @@
     async saveRanking(entry) { const l = safeLsRead(LS_RANKINGS, []); l.push(entry); safeLsWrite(LS_RANKINGS, sortRankings(l).slice(0, 100)); if (this.isCloud() && typeof fetch === 'function') { try { await this._fsSet('iidx_rankings', entry.id, entry); } catch (_) {} } },
     async getPros() { if (this.isCloud() && typeof fetch === 'function') { try { const r = await this._fsList('iidx_pros'); if (r.length) return r.sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)); } catch (_) {} } return safeLsRead(LS_PROS, []).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)); },
     async savePro(pro) { const l = safeLsRead(LS_PROS, []).filter(p => p.id !== pro.id); l.unshift(pro); safeLsWrite(LS_PROS, l.slice(0, 50)); if (this.isCloud() && typeof fetch === 'function') { try { await this._fsSet('iidx_pros', pro.id, pro); } catch (_) {} } }
+  };
+
+  // Local-only AutoSave for active career recovery (survives accidental pull-to-refresh / reload)
+  const LS_AUTOSAVE = 'iidx_career_autosave_v1';
+  const AutoSave = {
+    save(payload) {
+      try {
+        if (typeof localStorage === 'undefined' || !payload || !payload.trainee || payload.trainee.status !== 'active') return false;
+        const snap = {
+          v: 1,
+          savedAt: Date.now(),
+          trainee: payload.trainee,
+          selectedFocus: payload.selectedFocus || 'finger_push',
+          selectedDays: Array.isArray(payload.selectedDays) ? payload.selectedDays.slice(0, 7) : [],
+          pendingTournament: payload.pendingTournament || null
+        };
+        localStorage.setItem(LS_AUTOSAVE, JSON.stringify(snap));
+        return true;
+      } catch (_) { return false; }
+    },
+    load() {
+      try {
+        if (typeof localStorage === 'undefined') return null;
+        const raw = localStorage.getItem(LS_AUTOSAVE);
+        if (!raw) return null;
+        const p = JSON.parse(raw);
+        if (!p || p.v !== 1 || !p.trainee || typeof p.trainee !== 'object') { localStorage.removeItem(LS_AUTOSAVE); return null; }
+        const t = p.trainee;
+        if (t.status !== 'active' || !t.mastery || typeof t.mastery !== 'object' || !Array.isArray(t.hokuto) || t.hokuto.length !== 5 || !Number.isInteger(t.week) || t.week < 1 || t.week > 32) {
+          localStorage.removeItem(LS_AUTOSAVE); return null;
+        }
+        return {
+          v: 1,
+          savedAt: p.savedAt || 0,
+          trainee: t,
+          selectedFocus: FOCUS_THEMES.some(f => f.id === p.selectedFocus) ? p.selectedFocus : 'finger_push',
+          selectedDays: Array.isArray(p.selectedDays) ? p.selectedDays.filter(id => Boolean(ACTION_MAP[id])).slice(0, 7) : [],
+          pendingTournament: (p.pendingTournament && TOURNAMENT_CHARTS[p.pendingTournament]) ? p.pendingTournament : null
+        };
+      } catch (_) {
+        try { if (typeof localStorage !== 'undefined') localStorage.removeItem(LS_AUTOSAVE); } catch (__) {}
+        return null;
+      }
+    },
+    clear() {
+      try { if (typeof localStorage !== 'undefined') localStorage.removeItem(LS_AUTOSAVE); } catch (_) {}
+    }
   };
 
   // =========================================================================
@@ -3688,7 +3739,7 @@
     parseAbilityId, getAbilityTier, getAbilityTierIndex, getAbilityDef, hasAbility, grantOrUpgradeAbility, upgradeRandomAbility, removeRandomRedAbility, grantRandomOfType,
     parseCSV, parseEventsCSV, evalEventCondition, applyEventEffect, reloadEventsFromCSV,
     TOURNAMENT_CHARTS, FREEPLAY_PRESETS, createTrainee, parseChart, computeChartKeyDensities,
-    solveFingeringForTrainee, simulatePerformance, formatUnlearnedPatterns, isActionAllowed,
+    solveFingeringForTrainee, simulatePerformance, formatUnlearnedPatterns, isActionAllowed, AutoSave,
     escHtml, sanitizePlayerName, calcDanAchievementRate, getFinalPassedDanSummary, buildShareText,
     applyUnlockChoice, resolveDay, calcTendonitisOnsetProb, resolveEndOfWeek, getDjLevel,
     solveTwoBoneIK, solveThreeBoneIK, computeHandPose, buildFingerTimelines, evaluateFingerState, createSamplePros,
@@ -3714,10 +3765,29 @@
     appState.batPlaying = false;
     if (appState.batRaf) { cancelAnimationFrame(appState.batRaf); appState.batRaf = 0; }
   }
+  function saveCurrentProgress(pendingTournament = null) {
+    if (appState.trainee && appState.trainee.status === 'active') {
+      AutoSave.save({ trainee: appState.trainee, selectedFocus: appState.selectedFocus, selectedDays: appState.selectedDays, pendingTournament });
+    }
+  }
+  function refreshResumeButton() {
+    const btn = $('btnResumeCareer'), hint = $('resumeHint');
+    if (!btn) return;
+    const saved = AutoSave.load();
+    if (saved) {
+      btn.textContent = `▶ 続きから再開（${saved.trainee.name}・第${saved.trainee.week}週）`;
+      btn.classList.remove('hidden');
+      if (hint) { hint.textContent = '💾 自動セーブあり：誤リロードしてもここから復帰できます'; hint.classList.remove('hidden'); }
+    } else {
+      btn.classList.add('hidden');
+      if (hint) hint.classList.add('hidden');
+    }
+  }
   function showView(name) {
     if (appState.weekRunning && name !== 'train') setStageIdleMode();
     tournVP.stop(); freeVP.stop(); stopBattleLoop();
     for (const [k, el] of Object.entries(views)) el.classList.toggle('hidden', k !== name);
+    if (name === 'title') refreshResumeButton();
     if (name === 'train') SoundEngine.setBgm(appState.weekRunning ? 'event' : 'train');
     else if (name === 'tournament' || name === 'free') SoundEngine.setBgm('none');
     else if (name === 'battle') SoundEngine.setBgm('dan', 150);
@@ -4016,6 +4086,7 @@
 
     $('selectedCountLbl').textContent = `${appState.selectedDays.length}/7`;
     $('btnExecuteWeek').disabled = appState.selectedDays.length !== 7;
+    saveCurrentProgress(null);
   }
 
   // Strictly manual click-to-advance 1-week progression inside the full-screen stage
@@ -4266,6 +4337,7 @@
   function startTournament(tKey) {
     const t = appState.trainee, spec = TOURNAMENT_CHARTS[tKey];
     appState.currentTournKey = tKey;
+    saveCurrentProgress(tKey);
     const perf = simulatePerformance(t, spec, Math.random);
     appState.lastTournamentPerf = perf;
     $('tournBadge').textContent = spec.badge; $('tournTitle').textContent = `${spec.tournamentName} — ${spec.title} ☆${spec.level}`;
@@ -4472,6 +4544,7 @@
   }
 
   async function finishCareer() {
+    AutoSave.clear();
     const t = appState.trainee;
     const summary = getFinalPassedDanSummary(t);
     const map = {
@@ -4837,7 +4910,22 @@
   $('btnNavRank').onclick = () => { SoundEngine.playSe('click'); openRankingView('rankings'); };
   $('btnStorageCfg').onclick = () => { SoundEngine.playSe('click'); openStorageModal(); };
   $('btnEntryBack').onclick = () => { SoundEngine.playSe('click'); showView('title'); };
-  $('btnConfirmEntry').onclick = () => { SoundEngine.playSe('click'); appState.trainee.name = sanitizePlayerName($('entryNameInput').value, appState.trainee.name); renderTrainScreen(); showView('train'); };
+  $('btnConfirmEntry').onclick = () => { SoundEngine.playSe('click'); appState.trainee.name = sanitizePlayerName($('entryNameInput').value, appState.trainee.name); saveCurrentProgress(null); renderTrainScreen(); showView('train'); };
+  if ($('btnResumeCareer')) $('btnResumeCareer').onclick = () => {
+    const saved = AutoSave.load();
+    if (!saved) { refreshResumeButton(); return; }
+    SoundEngine.playSe('click');
+    appState.trainee = saved.trainee;
+    appState.selectedFocus = saved.selectedFocus;
+    appState.selectedDays = saved.selectedDays;
+    setStageIdleMode();
+    if (saved.pendingTournament && TOURNAMENT_CHARTS[saved.pendingTournament]) {
+      startTournament(saved.pendingTournament);
+    } else {
+      renderTrainScreen();
+      showView('train');
+    }
+  };
   $('btnOpenLog').onclick = () => { SoundEngine.playSe('click'); openLogModal(); };
   if ($('trainStatKbDock')) $('trainStatKbDock').onclick = () => {
     if (typeof window !== 'undefined' && window.innerWidth <= 768) {
@@ -4889,8 +4977,19 @@
       window.visualViewport.addEventListener('resize', syncViewportHeight);
     }
   }
+  if (typeof window !== 'undefined' && window.addEventListener) {
+    window.addEventListener('beforeunload', e => {
+      const inGame = (views.train && !views.train.classList.contains('hidden')) || (views.tournament && !views.tournament.classList.contains('hidden'));
+      if (inGame && appState.trainee && appState.trainee.status === 'active') {
+        saveCurrentProgress(views.tournament && !views.tournament.classList.contains('hidden') ? appState.currentTournKey : null);
+        e.preventDefault();
+        e.returnValue = '';
+      }
+    });
+  }
   syncAudioButtons();
   updateStorageBadge();
+  refreshResumeButton();
 })();
 </script>
 </body>
