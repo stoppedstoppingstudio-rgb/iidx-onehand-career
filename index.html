@@ -637,7 +637,13 @@
   .battle-judge-pill { text-align: center; font-weight: 900; font-size: 16px; min-height: 26px; letter-spacing: 0.06em; }
   .battle-banner { text-align: center; padding: 10px 14px; border-radius: 12px; background: linear-gradient(135deg, #fef08a, #fde047); border: 2px solid #eab308; color: #451a03; font-weight: 900; font-size: 16px; margin-bottom: 10px; }
 
-  @media (max-width: 980px) {
+  .lbl-short { display: none; }
+  .train-visual-stage { display: contents; }
+  .train-top-wrap { position: relative; z-index: 10; }
+  .mobile-stat-hint { display: none; }
+  .sp-short { display: none; }
+
+  @media (min-width: 769px) and (max-width: 980px) {
     .train-fullscreen { height: auto; min-height: calc(100vh - 44px); min-height: calc(100dvh - 44px); overflow-y: auto; }
     .train-bottom-row { flex-direction: column; align-items: stretch; }
     .stat-kb-dock { align-self: center; }
@@ -649,43 +655,292 @@
     .play-side { border-left: none; border-top: 1px solid var(--border); }
   }
   @media (max-width: 768px) {
+    .title-stage { grid-template-columns: 1fr; }
+    .title-scrim { background: rgba(255,255,255,0.88); padding: 22px 16px; }
+    .title-scrim h1 { font-size: 25px; }
+    .title-char-wrap img { max-height: 250px; }
+    .play-layout.with-side { grid-template-columns: 1fr; height: auto; }
+    .play-side { border-left: none; border-top: 1px solid var(--border); }
     .battle-setup { grid-template-columns: 1fr; }
     .battle-arena { grid-template-columns: 1fr; }
-    .global-bar { padding: 4px 10px; gap: 6px; height: auto; min-height: 44px; flex-wrap: wrap; }
-    .brand { font-size: 13px; }
-    .unified-hud { margin: 6px 8px 0; padding: 8px 10px; gap: 8px; }
-    .hud-left { min-width: 0; width: 100%; }
-    .hud-right { width: 100%; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
-    .hud-actions { flex-direction: row; }
-    .train-idle-char { height: 220px; max-height: 240px; bottom: auto; position: relative; left: 50%; margin: 4px 0 -8px; pointer-events: none; }
-    .train-bottom { padding: 0 8px 10px; }
-    .planner-dock { max-width: 100%; }
-    .tips-bar { border-radius: 12px; width: 100%; padding: 6px 10px; align-items: flex-start; }
-    .tips-bar .tips-text { white-space: normal; overflow: visible; text-overflow: unset; line-height: 1.35; }
-    .btn, .act-btn, .focus-btn, .stage-choice-btn { min-height: 42px; }
-    .btn-sm { min-height: 36px; }
     .canvas-wrap { min-height: 260px; }
-    .play-layout { height: auto; min-height: calc(100dvh - 44px); }
+    .play-layout { height: auto; min-height: calc(100dvh - 38px); }
     .grid-3 { grid-template-columns: 1fr; }
-    .title-scrim { padding: 24px 18px; }
-    .title-scrim h1 { font-size: 26px; }
-    .title-char-wrap img { max-height: 280px; }
     .modal { padding: 14px 14px; }
+
+    /* Compact Header */
+    .global-bar { padding: 2px 8px; gap: 6px; height: 38px; min-height: 38px; flex-wrap: nowrap; }
+    .brand { font-size: 12.5px; gap: 5px; white-space: nowrap; }
+    .brand-badge { font-size: 9.5px; padding: 1px 5px; }
+    .bar-right { gap: 4px; flex-wrap: nowrap; }
+    .global-bar .btn-sm { min-height: 28px; padding: 2px 8px; font-size: 11px; white-space: nowrap; }
+
+    /* Fixed 1-Screen 3-Band Training Stage (Zero Scroll) */
+    .train-fullscreen {
+      height: calc(100vh - 38px);
+      height: calc(100dvh - 38px);
+      min-height: 0;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      background: #0f172a;
+    }
+
+    /* Band 1: Slim Top HUD + Single-Line Progress Bar */
+    .train-top-wrap {
+      flex-shrink: 0;
+      background: rgba(255, 255, 255, 0.96);
+      border-bottom: 1px solid var(--border);
+    }
+    .unified-hud {
+      margin: 0;
+      padding: 4px 8px;
+      border-radius: 0;
+      border: none;
+      box-shadow: none;
+      background: transparent;
+      backdrop-filter: none;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      gap: 3px 6px;
+    }
+    .hud-left { min-width: 0; width: auto; gap: 2px; }
+    .hud-row { gap: 5px; flex-wrap: nowrap; overflow: hidden; }
+    .hud-name { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 96px; flex-shrink: 0; }
+    .hud-week { font-size: 9.5px; padding: 1px 5px; white-space: nowrap; flex-shrink: 0; }
+    .fatigue-meter { width: 76px; gap: 3px; flex-shrink: 0; }
+    .fatigue-meter span { font-size: 9.5px !important; min-width: auto !important; }
+    .fatigue-meter .bar-track { height: 7px; }
+    #trainTendonBadge, #trainSlumpBadge { font-size: 9px; padding: 1px 4px; white-space: nowrap; }
+    .unified-hud .traits-frame {
+      padding: 2px 5px;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      gap: 4px;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .unified-hud .traits-frame::-webkit-scrollbar { display: none; }
+    .unified-hud .traits-frame-label { font-size: 9.5px; flex-shrink: 0; }
+    .unified-hud .traits-frame-body { flex-wrap: nowrap; }
+    .unified-hud .trait-card, .unified-hud .bg-white-chip { font-size: 9.5px; padding: 1px 5px; white-space: nowrap; }
+    .hud-right { width: auto; align-self: start; gap: 4px; }
+    .hud-actions { flex-direction: row; gap: 3px; }
+    .hud-actions .btn-sm { min-height: 24px; padding: 2px 6px; font-size: 10px; white-space: nowrap; border-radius: 6px; }
+
+    .stage-run-bar {
+      margin: 0;
+      padding: 3px 6px;
+      background: rgba(15, 23, 42, 0.90);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: nowrap;
+    }
+    .stage-day-pills {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 2px;
+      flex: 1;
+      min-width: 0;
+    }
+    .stage-pill {
+      padding: 2px 1px;
+      font-size: 9px;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: clip;
+      border-radius: 5px;
+      box-shadow: none;
+    }
+    .sp-full { display: none; }
+    .sp-short { display: inline; }
+    #btnStageSkip {
+      white-space: nowrap;
+      flex-shrink: 0;
+      min-height: 24px;
+      padding: 2px 7px;
+      font-size: 10px;
+      border-radius: 6px;
+    }
+
+    /* Band 2: Unobstructed Visual Stage (Character & Event Illustrations) */
+    .train-visual-stage {
+      display: block;
+      position: relative;
+      flex: 1 1 0;
+      min-height: 150px;
+      width: 100%;
+      overflow: hidden;
+      background: #0f172a;
+    }
+    .train-bg-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 22%;
+    }
+    .train-idle-char {
+      position: absolute;
+      left: 50%;
+      bottom: 0;
+      height: 95%;
+      max-height: 100%;
+      width: auto;
+      margin: 0;
+      transform: translateX(-50%);
+    }
+    .train-speech {
+      display: block;
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      left: auto;
+      max-width: 48%;
+      padding: 4px 8px;
+      font-size: 10px;
+      line-height: 1.3;
+      border-radius: 10px;
+      border-width: 1.5px;
+    }
+
+    /* Band 3: Ultra-Compact Stat Strip + Controls / Event Dialogue */
+    .train-bottom {
+      flex-shrink: 0;
+      padding: 4px 6px calc(5px + env(safe-area-inset-bottom, 0px));
+      gap: 4px;
+      background: #eef4fb;
+      border-top: 1px solid var(--border);
+    }
+    .train-bottom-row {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 4px;
+    }
+    .stat-kb-dock {
+      width: 100%;
+      padding: 3px 5px;
+      border-radius: 9px;
+      box-shadow: none;
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+    .stat-kb-dock .stat-kb-pair {
+      width: 100%;
+      gap: 4px;
+      justify-content: space-between;
+      align-items: center;
+    }
+    #trainSummaryStrip.summary-strip.vertical {
+      flex-direction: row;
+      width: auto;
+      gap: 3px;
+      flex-shrink: 0;
+    }
+    #trainSummaryStrip .mini-stat {
+      width: auto;
+      padding: 2px 4px;
+      gap: 2px;
+      border-radius: 6px;
+    }
+    #trainSummaryStrip .lbl-full { display: none; }
+    #trainSummaryStrip .lbl-short { display: inline; font-size: 9.5px; }
+    #trainSummaryStrip .rank-pill { min-width: 18px; padding: 0 3px; font-size: 9.5px; }
+    #trainKb { flex: 1; min-width: 0; }
+    #trainKb .iidx-kb.compact {
+      flex-direction: row;
+      padding: 2px 3px;
+      gap: 2px;
+      border-radius: 6px;
+      width: 100%;
+      justify-content: space-between;
+    }
+    #trainKb .kb-row { display: contents; }
+    #trainKb .kb-key[data-key="1"] { order: 1; }
+    #trainKb .kb-key[data-key="2"] { order: 2; }
+    #trainKb .kb-key[data-key="3"] { order: 3; }
+    #trainKb .kb-key[data-key="4"] { order: 4; }
+    #trainKb .kb-key[data-key="5"] { order: 5; }
+    #trainKb .kb-key[data-key="6"] { order: 6; }
+    #trainKb .kb-key[data-key="7"] { order: 7; }
+    #trainKb .kb-key {
+      flex: 1;
+      width: auto;
+      min-width: 0;
+      min-height: 29px;
+      padding: 1px;
+      border-radius: 4px;
+    }
+    #trainKb .kb-num { font-size: 8px; line-height: 1; }
+    #trainKb .kb-assigns { gap: 0; }
+    #trainKb .kb-f-badge:nth-child(n+2) { display: none; }
+    #trainKb .kb-f-badge { justify-content: center; font-size: 8.5px; padding: 0 1px; line-height: 1.15; }
+    #trainKb .kb-f-badge > span:first-child { display: none; }
+    .mobile-stat-hint {
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 9px; font-weight: 900; color: #3b82f6;
+      background: #dbeafe; border: 1px solid #93c5fd;
+      border-radius: 5px; padding: 1px 4px; flex-shrink: 0;
+    }
+
+    /* Compact Planner Dock */
+    .planner-dock {
+      grid-template-columns: 1fr;
+      max-width: 100%;
+      padding: 6px 7px;
+      gap: 4px;
+      border-radius: 10px;
+      box-shadow: none;
+      border: 1px solid var(--border);
+    }
+    .planner-dock > div:first-child .dock-label { display: none; }
+    .focus-grid { grid-template-columns: repeat(4, 1fr); gap: 3px; }
+    .focus-btn {
+      min-height: 32px;
+      padding: 3px 2px;
+      font-size: 9.5px;
+      line-height: 1.15;
+      border-radius: 6px;
+    }
+    .planner-right { gap: 4px; }
+    .planner-right .dock-label { margin-bottom: 0; font-size: 10.5px; }
+    .planner-right .dock-label .btn-sm { min-height: 24px; padding: 1px 7px; font-size: 10px; border-radius: 6px; }
+    .week-slots { gap: 3px; }
+    .day-slot { min-height: 32px; padding: 2px 1px; border-radius: 6px; }
+    .slot-num { font-size: 8px; }
+    .slot-act { font-size: 8.5px; }
+    .action-row { flex-direction: column; gap: 4px; }
+    .action-palette { grid-template-columns: 1fr 1fr; gap: 4px; }
+    .act-btn { min-height: 34px; padding: 4px 6px; font-size: 11px; border-radius: 8px; }
+    #btnExecuteWeek { min-height: 36px; padding: 6px 12px; font-size: 13px; width: 100%; }
+
+    /* Compact Event Dialogue Box */
+    .stage-dialogue {
+      padding: 7px 9px;
+      gap: 4px;
+      border-radius: 10px;
+      box-shadow: none;
+      border: 1px solid var(--border);
+      max-height: 215px;
+      overflow-y: auto;
+    }
+    .stage-dlg-head { font-size: 12px; gap: 5px; }
+    .stage-dlg-text { font-size: 11.5px; line-height: 1.45; min-height: 22px; }
+    .delta-list .chip { font-size: 10px; padding: 1px 6px; }
+    .stage-choice-btn, #stageDlgActions .btn { min-height: 36px; padding: 6px 10px; font-size: 11.5px; }
+
+    /* Hide Tips bar on mobile to maximize image height */
+    .tips-bar { display: none; }
   }
   @media (max-width: 520px) {
-    .kb-key { width: 44px; min-height: 44px; }
-    .iidx-kb.compact .kb-key { width: 44px; min-height: 40px; }
-    .iidx-kb.compact .kb-num { font-size: 10px; }
-    .iidx-kb.compact .kb-f-badge { font-size: 8.5px; }
-    .stat-kb-pair { gap: 6px; }
-    .summary-strip.vertical { width: 88px; }
-    .summary-strip.vertical .mini-stat { padding: 2px 5px; }
-    .week-slots { gap: 3px; }
-    .day-slot { min-height: 44px; }
-    .slot-act { font-size: 9px; }
-    .action-row { flex-direction: column; }
-    .act-btn { font-size: 11.5px; }
-    .fatigue-meter { width: 120px; }
+    #viewEntry .kb-key, #viewEnding .kb-key { width: 42px; min-height: 42px; }
+    #viewEntry .stat-kb-pair, #viewEnding .stat-kb-pair { gap: 5px; }
+    #viewEntry .summary-strip.vertical, #viewEnding .summary-strip.vertical { width: 84px; }
     .score-box { min-width: 64px; padding: 3px 6px; }
     .score-box-val { font-size: 12.5px; }
     .groove-wrap { min-width: 100%; }
@@ -830,11 +1085,7 @@
   <!-- View 3: Full-Screen Training Stage -->
   <section id="viewTrain" class="view-container hidden">
     <div class="train-fullscreen" id="trainFullStage">
-      <img class="train-bg-img" id="trainBgImg" src="./assets/bg_studio.jpg" alt="背景">
-      <img class="train-idle-char" id="trainIdleChar" src="./assets/char_trainee.png" alt="キャラクター">
-      <div class="train-speech" id="trainSpeech">よし、今日も頑張ろう！</div>
-
-      <div>
+      <div class="train-top-wrap">
         <!-- Unified Top Player HUD (ALL player info in one place) -->
         <div class="unified-hud">
           <div class="hud-left">
@@ -870,13 +1121,20 @@
         </div>
       </div>
 
+      <div class="train-visual-stage">
+        <img class="train-bg-img" id="trainBgImg" src="./assets/bg_studio.jpg" alt="背景">
+        <img class="train-idle-char" id="trainIdleChar" src="./assets/char_trainee.png" alt="キャラクター">
+        <div class="train-speech" id="trainSpeech">よし、今日も頑張ろう！</div>
+      </div>
+
       <div class="train-bottom">
         <div class="train-bottom-row">
           <!-- Persistent Bottom-Left Status + 7-Key Keyboard Dock -->
-          <div class="stat-kb-dock" id="trainStatKbDock">
+          <div class="stat-kb-dock" id="trainStatKbDock" title="能力・鍵盤詳細">
             <div class="stat-kb-pair">
               <div id="trainSummaryStrip" class="summary-strip vertical"></div>
               <div id="trainKb"></div>
+              <span class="mobile-stat-hint">詳細</span>
             </div>
           </div>
 
@@ -3426,9 +3684,9 @@
   function renderSummaryStrip(t) {
     const avgH = t.hokuto.reduce((a,b)=>a+b,0)/5;
     return `
-      <div class="mini-stat form" data-stat="form"><span class="lbl">フォーム</span>${renderRankBadge(t.form)}</div>
-      <div class="mini-stat hokuto" data-stat="hokuto"><span class="lbl">北斗力</span>${renderRankBadge(avgH)}</div>
-      <div class="mini-stat reading" data-stat="reading"><span class="lbl">認識力</span>${renderReadingRankBadge(t.reading)}</div>
+      <div class="mini-stat form" data-stat="form"><span class="lbl"><span class="lbl-full">フォーム</span><span class="lbl-short">形</span></span>${renderRankBadge(t.form)}</div>
+      <div class="mini-stat hokuto" data-stat="hokuto"><span class="lbl"><span class="lbl-full">北斗力</span><span class="lbl-short">北</span></span>${renderRankBadge(avgH)}</div>
+      <div class="mini-stat reading" data-stat="reading"><span class="lbl"><span class="lbl-full">認識力</span><span class="lbl-short">認</span></span>${renderReadingRankBadge(t.reading)}</div>
     `;
   }
   function renderKeyboardDiagram(t, compact = false) {
@@ -3579,6 +3837,22 @@
     `);
     $('btnLogClose').onclick = closeModal;
   }
+  function openMobileStatModal() {
+    const t = appState.trainee; if (!t) return;
+    openModal(`
+      <div class="modal-title">📊 能力・鍵盤詳細（${escHtml(t.name)}）</div>
+      <div class="stat-kb-pair" style="justify-content:center; margin-bottom:10px;">
+        <div class="summary-strip vertical">${renderSummaryStrip(t)}</div>
+        <div>${renderKeyboardDiagram(t, false)}</div>
+      </div>
+      <div class="traits-frame">
+        <span class="traits-frame-label">特性</span>
+        <div class="traits-frame-body">${renderTraitsContent(t, false)}</div>
+      </div>
+      <div class="modal-actions"><button class="btn primary" id="btnStatModalClose">閉じる</button></div>
+    `);
+    $('btnStatModalClose').onclick = closeModal;
+  }
   function openStorageModal() {
     const cfg = StorageAdapter.getConfig();
     openModal(`
@@ -3700,7 +3974,12 @@
 
     function showDialogue(imgPath, headHtml, text, deltas, actionsHtml, onBind, clickAdvance = null) {
       setStageBg(imgPath);
-      $('stageDayPills').innerHTML = plan.map((aid, i) => `<span class="stage-pill ${i<dayIdx-1?'done':i===dayIdx-1?'now':''}">${i+1}日:${ACTION_MAP[aid].short}</span>`).join('');
+      const shortMap = { arcade: 'ゲ', home: '家', outing: '外', rest: '休' };
+      $('stageDayPills').innerHTML = plan.map((aid, i) => {
+        const cls = i < dayIdx - 1 ? 'done' : i === dayIdx - 1 ? 'now' : '';
+        const sm = shortMap[aid] || ACTION_MAP[aid].short.slice(0, 1);
+        return `<span class="stage-pill ${cls}"><span class="sp-full">${i+1}日:${ACTION_MAP[aid].short}</span><span class="sp-short">${i+1}${sm}</span></span>`;
+      }).join('');
       $('stageDlgHead').innerHTML = headHtml;
       $('stageDlgText').textContent = text;
       $('stageDlgDeltas').innerHTML = (deltas || []).map(d => `<span class="chip chip-blue">${d}</span>`).join('');
@@ -4492,6 +4771,12 @@
   $('btnEntryBack').onclick = () => { SoundEngine.playSe('click'); showView('title'); };
   $('btnConfirmEntry').onclick = () => { SoundEngine.playSe('click'); appState.trainee.name = sanitizePlayerName($('entryNameInput').value, appState.trainee.name); renderTrainScreen(); showView('train'); };
   $('btnOpenLog').onclick = () => { SoundEngine.playSe('click'); openLogModal(); };
+  if ($('trainStatKbDock')) $('trainStatKbDock').onclick = () => {
+    if (typeof window !== 'undefined' && window.innerWidth <= 768) {
+      SoundEngine.playSe('click');
+      openMobileStatModal();
+    }
+  };
   $('tipsBar').onclick = () => { SoundEngine.playSe('click'); shuffleTip(); };
   $('btnSlotUndo').onclick = () => { SoundEngine.playSe('slotRemove'); appState.selectedDays.pop(); renderTrainScreen(); };
   $('btnSlotClear').onclick = () => { SoundEngine.playSe('slotRemove'); appState.selectedDays = []; renderTrainScreen(); };
