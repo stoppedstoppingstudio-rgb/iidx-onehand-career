@@ -538,9 +538,10 @@
   .stage-choice-btn {
     flex: 1 1 200px; text-align: left; padding: 8px 12px; border-radius: 9px;
     border: 1.5px solid #93c5fd; background: #f0f7ff; color: #0f3a6e; font-weight: 800; font-size: 12.5px; cursor: pointer;
+    transition: opacity 0.18s, background 0.15s, border-color 0.15s;
   }
   .stage-choice-btn:hover { background: #dbeeff; border-color: #1d8cf8; }
-  .stage-choice-btn:disabled { opacity: 0.55; cursor: wait; pointer-events: none; }
+  .stage-choice-btn:disabled { opacity: 0.42; filter: grayscale(0.35); cursor: not-allowed; pointer-events: none; }
 
   /* 1-Line Tips Strip (fixed height to prevent layout shift) */
   .tips-bar {
@@ -4638,11 +4639,23 @@
       if (onBind) onBind();
       const mySeq = ++dlgSeq;
       const choiceBtns = $('stageDlgActions').querySelectorAll('.stage-choice-btn');
-      if (choiceBtns.length && typeof setTimeout === 'function') {
-        choiceBtns.forEach(b => { b.disabled = true; });
-        setTimeout(() => {
-          if (dlgSeq === mySeq) choiceBtns.forEach(b => { b.disabled = false; });
-        }, 500);
+      if (choiceBtns.length) {
+        const unlockAt = Date.now() + 800;
+        choiceBtns.forEach(b => {
+          b.disabled = true;
+          const orig = b.onclick;
+          if (orig) {
+            b.onclick = function(ev) {
+              if (Date.now() < unlockAt || b.disabled) { ev && ev.preventDefault && ev.preventDefault(); return; }
+              return orig.call(this, ev);
+            };
+          }
+        });
+        if (typeof setTimeout === 'function') {
+          setTimeout(() => {
+            if (dlgSeq === mySeq) choiceBtns.forEach(b => { b.disabled = false; });
+          }, 800);
+        }
       }
     }
 
