@@ -4451,13 +4451,13 @@
     if (t.tendonitis) return '手首がちょっと痛むな…。無理せず回復を待とう。';
     if ((t.slumpWeeks || 0) > 0) return 'なんだか感覚がズレてるな…でも叩き続ければ掴める気がする。';
     if (t.fatigue >= 75) return 'かなり疲れてきたかも…少し休んだ方がいいかな？';
-    if (t.week === 8) return 'いよいよ六段の段位認定！仕上げていこう！';
+    if (t.week === 8) return 'いよいよ段位認定！疲労は残したくない！';
     if (t.week === 16) return '七段のTHE PIKORI、全力で食らいつくぞ！';
     if (t.week === 24) return '九段のPIKORIBIは高速階段の嵐。準備はバッチリだ！';
     if (t.week === 32) return 'ついに最終試験・十段！頂点へ駆け上がろう！';
     if ((((t.homeCount || 0) - (t.arcadeCount || 0)) / 10) >= 3) return '最近ずっと家練習ばかりだな…そろそろゲーセンが恋しい！';
     if ((((t.arcadeCount || 0) - (t.homeCount || 0)) / 10) >= 3) return '最近ゲーセン通いばかりだな…たまには家練習が恋しいかも。';
-    if (t.fatigue >= 45) return 'いい練習ができてる。体調も見つつ進めよう！';
+    if (t.fatigue >= 45) return 'ふぅ、少し疲れてきたな';
     return '調子はバッチリ！今週もどんどん伸ばしていこう！';
   }
   function openModal(html) { $('modalBox').innerHTML = html; $('modalBackdrop').classList.remove('hidden'); }
@@ -5157,12 +5157,12 @@
     const summary = getFinalPassedDanSummary(t);
     const map = {
       won_kaiden:        { chip:'chip-gold', label:'👑 皆伝合格', sub:'3年後の極限試験「pi冥ko」を制覇！伝説の片手プロ誕生！' },
-      defeated_t5:       { chip:'chip-gold', label:'十段合格（皆伝惜敗）', sub:'十段制覇！3年後の皆伝「pi冥ko」の壁は高かった…（AIでも合格率1桁らしい・・・）' },
+      defeated_t5:       { chip:'chip-gold', label:'十段合格（皆伝惜敗）', sub:'29週目が肝だ。' },
       won:               { chip:'chip-gold', label:'十段合格', sub:'全32週の段位認定を完全制覇！' },
-      defeated_t1:       { chip:'chip-red',  label:'六段不合格', sub:'基礎の熟練度と認識力を伸ばしてみよう。' },
-      defeated_t2:       { chip:'chip-red',  label:'七段不合格', sub:'THE PIKORI の壁！北斗力とLv1運指がカギ。' },
-      defeated_t3:       { chip:'chip-red',  label:'九段不合格', sub:'高速階段攻略にはLv1/Lv2運指と高熟練度が必要！' },
-      defeated_t4:       { chip:'chip-red',  label:'十段不合格', sub:'頂点まであと一歩！次は十段突破を狙おう。' },
+      defeated_t1:       { chip:'chip-red',  label:'六段不合格', sub:'疲労をなくして挑んでみよう' },
+      defeated_t2:       { chip:'chip-red',  label:'七段不合格', sub:'THE PIKORI の壁！指押しを鍛えておきたい。' },
+      defeated_t3:       { chip:'chip-red',  label:'九段不合格', sub:'ごり押しでもいけるはず・・・' },
+      defeated_t4:       { chip:'chip-red',  label:'十段不合格', sub:'運指は早めに習得しないと育たない' },
       retired_injury:    { chip:'chip-red',  label:'怪我引退', sub:'無理は禁物。休息と気分転換を挟もう。' },
       retired_voluntary: { chip:'chip-muted',label:'自主引退', sub:'お疲れさまでした！' }
     };
