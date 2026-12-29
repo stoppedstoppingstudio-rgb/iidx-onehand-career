@@ -3172,7 +3172,7 @@
   function buildMysteryMailEvent() {
     return {
       kind: 'mystery_mail', title: '📦 謎の郵便物が届いた！',
-      image: 'assets/scene_home.jpg',
+      image: 'assets/scene_event_mail.jpg',
       text: '自宅のポストに差出人不明の小包が届いていた…中身は何だろう？',
       choices: [
         { id: 'blue_drink',  label: '青いドリンク' },
@@ -3562,7 +3562,7 @@
         summary += '（激混み→家で練習）';
         specialEvent = {
           kind: 'arcade_crowd', title: '😵 ゲーセンが激混みで全然できなかった…',
-          image: 'assets/scene_home.jpg',
+          image: 'assets/scene_event_crowd.jpg',
           text: '行ってみたら筐体に大行列で全然できなかった！「仕方ない、家に帰ってやろう」と帰宅して練習。能力は通常通り伸びたが、移動と待ち時間でいつもより疲れてしまった…。',
           autoApplied: true
         };
@@ -4114,11 +4114,11 @@
     { id: 'sp_burglar',   title: '強盗侵入事件',                   image: 'assets/scene_event_burglar.jpg', note: '家で休む時の珍事件' },
     { id: 'sp_runaway',   title: '逃げ出し＆悟り事件',             image: 'assets/scene_event_runaway.jpg', note: '外で気分転換の珍事件' },
     { id: 'sp_awakening', title: 'スランプ大開眼',                 image: 'assets/scene_event_awaken.jpg',  note: 'スランプ完全突破の覚醒' },
-    { id: 'sp_crowd',     title: 'ゲーセン激混み',                 image: 'assets/scene_home.jpg',          note: '激混みで帰宅して練習（疲労増）' },
+    { id: 'sp_crowd',     title: 'ゲーセン激混み',                 image: 'assets/scene_event_crowd.jpg',   note: '激混みで帰宅して練習（疲労増）' },
     { id: 'sp_movie',     title: '達人ムービー鑑賞',               image: 'assets/scene_rest.jpg',          note: '家でやすむ時のレア事件' },
     { id: 'sp_scratch',   title: 'スクラッチのひらめき',           image: 'assets/scene_event_awaken.jpg',  note: '足・顎・回さないの3択' },
     { id: 'sp_home_arc',  title: '調子が良くてゲーセンへ直行',     image: 'assets/scene_arcade.jpg',        note: '疲労そのまま練習効果2倍' },
-    { id: 'sp_mail',      title: '謎の郵便物',                     image: 'assets/scene_home.jpg',          note: '家練習時の3択イベント' },
+    { id: 'sp_mail',      title: '謎の郵便物',                     image: 'assets/scene_event_mail.jpg',    note: '家練習時の3択イベント' },
     { id: 'sp_dan8',      title: '八段 記念受験',                  image: 'assets/scene_event_awaken.jpg',  note: '七段合格後の強制イベント' },
     { id: 'sp_kaiden',    title: 'そして3年後…皆伝挑戦',           image: 'assets/scene_event_awaken.jpg',  note: '十段合格後の3年後イベント' }
   ];
