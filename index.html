@@ -540,8 +540,9 @@
     border: 1.5px solid #93c5fd; background: #f0f7ff; color: #0f3a6e; font-weight: 800; font-size: 12.5px; cursor: pointer;
   }
   .stage-choice-btn:hover { background: #dbeeff; border-color: #1d8cf8; }
+  .stage-choice-btn:disabled { opacity: 0.55; cursor: wait; pointer-events: none; }
 
-  /* 1-Line Tips Strip */
+  /* 1-Line Tips Strip (fixed height to prevent layout shift) */
   .tips-bar {
     background: rgba(16, 42, 78, 0.80);
     backdrop-filter: blur(6px);
@@ -555,6 +556,11 @@
     gap: 8px;
     width: fit-content;
     max-width: 100%;
+    height: 28px;
+    min-height: 28px;
+    max-height: 28px;
+    flex-shrink: 0;
+    overflow: hidden;
     margin: 0 auto;
     cursor: pointer;
     user-select: none;
@@ -997,12 +1003,17 @@
     .tips-bar {
       display: flex;
       width: 100%;
+      height: 32px;
+      min-height: 32px;
+      max-height: 32px;
+      flex-shrink: 0;
+      overflow: hidden;
       padding: 3px 8px;
       border-radius: 7px;
       font-size: 9.5px;
       line-height: 1.25;
       gap: 5px;
-      align-items: flex-start;
+      align-items: center;
       box-shadow: none;
     }
     .tips-bar .tips-text {
@@ -1661,7 +1672,7 @@
     t5: {
       id: 't5', tier: 5, badge: '皆伝', tournamentName: '段位認定 皆伝',
       title: 'pi冥ko', level: 13.1, bpm: 222,
-      densityOverride: { 1: 90, 2: 100, 3: 91, 4: 86, 5: 90, 6: 99, 7: 98 },
+      densityOverride: { 1: 91, 2: 100, 3: 92, 4: 90, 5: 90, 6: 100, 7: 99 },
       rivals: ['伝説の皆伝 DJ K.A.I（82% 合格）', '孤高の片手神 DJ OMEGA（76% 不合格）', '異次元の右手 DJ VORTEX（71% 不合格）'],
       chart: [
         '12,24,35,26,2,27,35,2,36,25,2,37,3,27,26,35,',
@@ -3388,6 +3399,18 @@
 
     let removedRedLabel = null;
     if (action.kind === 'practice') {
+      if (trainee.tendonitis && rng() < 0.30) {
+        return {
+          summary: 'いたたた、やっぱり今日はやめておこう…',
+          deltas: [],
+          event: null,
+          specialEvent: null,
+          unlockPrompt: null,
+          injuredOut: false,
+          removedRedLabel: null,
+          skippedDueTendonitis: true
+        };
+      }
       if (trainee.tendonitis) {
         let ip = action.place === 'arcade' ? 0.045 : 0.022;
         ip *= (1 - fNorm * 0.20);
@@ -4576,6 +4599,7 @@
     const weekState = { hadUnlockPrompt: false };
     let dayIdx = 0;
     let skipMode = false;
+    let dlgSeq = 0;
 
     appState.weekRunning = true;
     SoundEngine.playSe('click');
@@ -4612,6 +4636,14 @@
         dlg.onclick = null;
       }
       if (onBind) onBind();
+      const mySeq = ++dlgSeq;
+      const choiceBtns = $('stageDlgActions').querySelectorAll('.stage-choice-btn');
+      if (choiceBtns.length && typeof setTimeout === 'function') {
+        choiceBtns.forEach(b => { b.disabled = true; });
+        setTimeout(() => {
+          if (dlgSeq === mySeq) choiceBtns.forEach(b => { b.disabled = false; });
+        }, 500);
+      }
     }
 
     function advanceDay() {
@@ -4745,6 +4777,18 @@
       }
       if (skipMode) { advanceDay(); return; }
       if (action.kind !== 'practice') SoundEngine.playSe('dayRest');
+      if (res.skippedDueTendonitis) {
+        showDialogue(
+          'assets/scene_rest.jpg',
+          `<span>${curDay}日目・${action.label}</span><span class="chip chip-red">腱鞘炎</span>`,
+          '「いたたた、やっぱり今日はやめておこう…」手首が痛んで練習を断念した。（何も起こらなかった）',
+          [],
+          `<button type="button" class="btn primary btn-sm" id="btnStageNext">次へ ▶</button>`,
+          () => { $('btnStageNext').onclick = advanceDay; },
+          advanceDay
+        );
+        return;
+      }
       // Normal day: waits strictly for user click!
       showDialogue(
         ACTION_SCENE_IMAGES[actionId],
