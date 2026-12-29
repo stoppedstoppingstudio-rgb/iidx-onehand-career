@@ -2405,7 +2405,7 @@
     '段位ゲージが30%以下になると少し耐えやすくなる（底力補正）らしい。',
     '七段に合格すると、勢いで「八段」を記念受験できるとか…？',
     '疲労が40以上になると、週末に腱鞘炎になる確率が発生するらしい。',
-    '疲労が20より多いまま段位認定を受けると、ミス率が「疲労÷10％」上がるらしい。',
+    '疲労が30より多いまま段位認定を受けると、ミス率が「疲労÷10％」上がるらしい。',
     '第1〜8週（六段まで）はイベント発生時に10%の確率で青枠特性を追加獲得できることがある！',
     '能力の増減は ↑ / ↑↑ / ↑↑↑（下降は ↓ / ↓↓ / ↓↓↓）の3段階。効果音も段階ごとに変化する！',
     '「運指を研究する」を選ぶと、1日おきに練習・気分転換・休養どれでも新運指を閃くチャンスがある。',
@@ -2456,7 +2456,7 @@
 
   const FOCUS_THEMES = [
     { id: 'finger_push', label: '指押しを意識する',       mMult: 1.45, hMult: 0.82, fMult: 0.80, rMult: 0.92, unlockBonus: 0.00 },
-    { id: 'hokuto_push', label: '北斗押しを意識する',     mMult: 0.82, hMult: 1.48, fMult: 0.95, rMult: 0.86, unlockBonus: 0.00 },
+    { id: 'hokuto_push', label: '北斗押しを意識する',     mMult: 0.82, hMult: 1.52, fMult: 0.95, rMult: 0.86, unlockBonus: 0.00 },
     { id: 'form_sight',  label: 'フォームや目線を意識する', mMult: 0.80, hMult: 0.82, fMult: 1.52, rMult: 1.26, unlockBonus: 0.00 },
     { id: 'research',    label: '運指を研究する',         mMult: 1.02, hMult: 0.90, fMult: 1.00, rMult: 1.08, unlockBonus: 0.20 }
   ];
@@ -2977,7 +2977,7 @@
           const fNormPerf = clamp((trainee.form || 0) / 100, 0, 1);
           missProb *= (1 - fNormPerf * 0.14);
           if (trainee.tendonitis) missProb = Math.min(0.92, missProb*1.45 + 0.085);
-          if ((trainee.fatigue || 0) > 20) missProb = Math.min(0.92, missProb + (trainee.fatigue / 1000));
+          if ((trainee.fatigue || 0) > 30) missProb = Math.min(0.92, missProb + (trainee.fatigue / 1000));
           if (clutchIdx >= 0) missProb *= ABILITY_FAMILIES.clutch.missMult[clutchIdx];
           if (bgs.includes('勝負師気質')) missProb *= 0.96;
           if (sfIdx >= 0) {
@@ -3195,12 +3195,17 @@
   }
   function applyDan8SurprisePass(t, rng = Math.random) {
     const rankUps = [];
-    addAllMastery(t, 4.5, rng, rankUps);
-    addAllHokuto(t, 4.5, rng, rankUps);
-    addForm(t, 5.5, rng, rankUps);
-    addReading(t, 0.35, rng, rankUps, false, 0.15);
+    const j = () => 0.85 + rng() * 0.30;
+    addAllMastery(t, 4.5 * j(), rng, rankUps);
+    addAllHokuto(t, 4.5 * j(), rng, rankUps);
+    addForm(t, 5.5 * j(), rng, rankUps);
+    addReading(t, Math.round(0.35 * j() * 100) / 100, rng, rankUps, false, 0.15);
+    let abMsg = '';
+    if (rng() < 0.15) {
+      abMsg = grantRandomOfType(t, 'pos', 'D', rng) || '';
+    }
     t.passedDan8 = true;
-    return { rankUps };
+    return { rankUps, abMsg };
   }
   function applyKaiden3YearsGrowth(t, rng = Math.random) {
     const rankUps = [];
@@ -4869,9 +4874,11 @@
         const res = applyDan8SurprisePass(t, Math.random);
         Codex.recordEvent('sp_dan8');
         Codex.recordDan('dan8');
-        t.historyLog.push('★ 記念受験で八段合格！（全能力UP）');
+        Codex.recordTrainee(t);
+        t.historyLog.push(`★ 記念受験で八段合格！（全能力UP${res.abMsg ? ` / ${res.abMsg}` : ''}）`);
+        const abTxt = res.abMsg ? `<div style="margin-top:8px;font-size:12.5px;color:#0369a1;font-weight:900;">✨ ${escHtml(res.abMsg)}</div>` : '';
         const rkTxt = res.rankUps.length ? `<div style="margin-top:8px;font-size:12px;color:#b45309;font-weight:800;">★ランクUP: ${res.rankUps.slice(0,4).join(', ')}${res.rankUps.length>4?` 他${res.rankUps.length-4}件`:''}</div>` : '';
-        extra = `<div style="margin-top:10px;display:flex;gap:6px;justify-content:center;flex-wrap:wrap;"><span class="chip chip-gold">八段合格</span><span class="chip chip-blue">フォームUP</span><span class="chip chip-blue">全熟練UP</span><span class="chip chip-blue">全北斗UP</span><span class="chip chip-blue">認識UP</span></div>${rkTxt}`;
+        extra = `<div style="margin-top:10px;display:flex;gap:6px;justify-content:center;flex-wrap:wrap;"><span class="chip chip-gold">八段合格</span><span class="chip chip-blue">フォームUP</span><span class="chip chip-blue">全熟練UP</span><span class="chip chip-blue">全北斗UP</span><span class="chip chip-blue">認識UP</span></div>${abTxt}${rkTxt}`;
       }
       openModal(`
         <div class="modal-title" style="font-size:20px;text-align:center;">🔥 段位認定 八段 記念受験</div>
