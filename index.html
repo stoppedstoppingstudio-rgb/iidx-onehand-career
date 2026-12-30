@@ -2476,7 +2476,11 @@
     '気分転換や休養中に、ごく稀にとんでもない珍事件が起きることがある。',
     '実はキャラごとに「早熟／普通／晩成／大器晩成」の成長タイプが隠れているらしい。',
     'ゲーセンに行きすぎは疲れが溜まりやすくなるようだ。',
-    '家の練習ばかりだと体力が落ちるようだ。'
+    '家の練習ばかりだと体力が落ちるようだ。',
+    '疲労が65以上溜まっている日は練習の効果が薄いかもしれない。',
+    '願いをかなえてくれる魔神がいるらしいが・・・',
+    '29週目は少し無理をしてもいいかもしれない。',
+    '北斗特化型は著しく皆伝突破率が低いらしい。'
   ];
 
   const DJ_NAMES = ['DJ SORA','DJ REN','DJ YUKI','DJ KOMA','DJ HINA','DJ RIKU','DJ TORA','DJ MIKA','DJ KENTO','DJ AOI','DJ SHIN','DJ HARU','DJ NAOKI','DJ RINA','DJ KOU','DJ YUTO','DJ REI','DJ TAKA'];
@@ -3389,13 +3393,13 @@
       const vaseImg = 'assets/scene_event_vase.jpg';
       const genieImg = 'assets/scene_event_genie.jpg';
       if (choiceId === 'greet') {
-        addForm(trainee, 1.5, rng, rankUps);
-        addFatigue(trainee, -3);
-        const rk = rankUps.length ? ` ★${rankUps.slice(0,2).join(', ')}` : '';
-        const msg = `「応援ありがとうございます！」と爽やかに挨拶だけ済ませて筐体へ戻った。気分が引き締まった！ フォーム↑ / 疲労↓${rk}`;
+        const m1 = grantOrUpgradeAbility(trainee, 'rest_poor', 'C');
+        const m2 = grantOrUpgradeAbility(trainee, 'fatigue_prone', 'C');
+        const abPart = [m1, m2].filter(Boolean).join(' / ');
+        const msg = `無駄に恰好をつけて挨拶だけで済ませてしまった…あとからじわじわ後悔が押し寄せてくる…。${abPart ? `（${abPart}）` : ''}`;
         specEvent._resultMeta = {
           outcome: 'greet', image: beautyImg,
-          beats: [{ img: beautyImg, head: '<span>✨ 爽やかに挨拶した</span>', text: msg, se: 'up1', fx: '' }]
+          beats: [{ img: beautyImg, head: '<span>😅 無駄に恰好をつけて後悔…</span>', text: msg, se: 'abilityNeg', fx: '' }]
         };
         return msg;
       } else {
@@ -3426,8 +3430,9 @@
           return finalText;
         } else {
           addReading(trainee, 0.26, rng, rankUps, false, 0.25);
+          trainee.fatigue = 0;
           const rk = rankUps.length ? ` ★${rankUps.slice(0,2).join(', ')}` : '';
-          const finalText = `「……あれ、気づいたら美女もいなくなってる…。帰ろう。」なんと、両手十段の地力がついたようだ…なぜ両手…。（認識力↑↑↑${rk}）`;
+          const finalText = `「……あれ、気づいたら美女もいなくなってる…。帰ろう。」なんと、両手十段の地力がついたようだ…なぜ両手…。（認識力↑↑↑ / 疲労全回復${rk}）`;
           specEvent._resultMeta = {
             outcome: 'genie', image: genieImg,
             beats: [
