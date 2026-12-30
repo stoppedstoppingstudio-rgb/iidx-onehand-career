@@ -3776,11 +3776,90 @@
   }
 
   // =========================================================================
-  // 5. 3D Hand Viewport Controller
+  // 5. 3D Hand Viewport Controller (with Harmonic Web Audio Synthesizer)
   // =========================================================================
   const LIGHT_DIR = vNorm({ x:-0.45, y:-0.55, z:0.90 });
   function shadeHex(hex, f) { const n = parseInt(hex.slice(1),16); return `rgb(${clamp(Math.round(((n>>16)&255)*f),0,255)},${clamp(Math.round(((n>>8)&255)*f),0,255)},${clamp(Math.round((n&255)*f),0,255)})`; }
   function blendHex(a, b, t) { const x = parseInt(a.slice(1),16), y = parseInt(b.slice(1),16); return '#' + ((1<<24)+(Math.round(lerp((x>>16)&255,(y>>16)&255,t))<<16)+(Math.round(lerp((x>>8)&255,(y>>8)&255,t))<<8)+Math.round(lerp(x&255,y&255,t))).toString(16).slice(1); }
+  function midiToHz(m) { return 440 * Math.pow(2, (m - 69) / 12); }
+
+  const SONG_PROFILES = {
+    t1: {
+      synth: 'chip', groove: 'pop4', gain: 0.082,
+      chords: [
+        { bass: 48, keys: [60,64,67,69,72,74,76] }, // C
+        { bass: 43, keys: [59,62,67,69,71,74,79] }, // G
+        { bass: 45, keys: [60,64,67,69,72,76,79] }, // Am7
+        { bass: 41, keys: [60,64,65,69,72,76,77] }, // Fmaj7
+        { bass: 50, keys: [62,65,69,72,74,76,77] }, // Dm7
+        { bass: 43, keys: [59,62,65,67,71,74,79] }, // G7
+        { bass: 48, keys: [60,64,67,72,74,76,79] }, // Cadd9
+        { bass: 43, keys: [62,65,67,71,74,77,79] }  // G7
+      ]
+    },
+    t2: {
+      synth: 'pluck', groove: 'tribal', gain: 0.088,
+      chords: [
+        { bass: 40, keys: [59,62,64,67,71,74,76] }, // Em7
+        { bass: 41, keys: [60,64,65,69,72,76,77] }, // Fmaj7
+        { bass: 43, keys: [62,64,67,71,74,76,79] }, // G6
+        { bass: 41, keys: [60,62,65,69,72,74,77] }, // Fadd9
+        { bass: 40, keys: [59,62,64,67,71,74,79] }, // Em7
+        { bass: 41, keys: [60,65,69,72,74,76,77] }, // Fmaj7
+        { bass: 50, keys: [62,65,69,72,74,77,81] }, // Dm7
+        { bass: 40, keys: [59,64,67,71,74,76,79] }  // Em7
+      ]
+    },
+    t3: {
+      synth: 'supersaw', groove: 'trance', gain: 0.072,
+      chords: [
+        { bass: 45, keys: [60,64,67,69,72,76,79] }, // Am7
+        { bass: 41, keys: [60,64,65,69,72,76,77] }, // Fmaj7
+        { bass: 48, keys: [60,64,67,71,72,76,79] }, // Cmaj7
+        { bass: 43, keys: [59,62,67,69,71,74,79] }, // G6
+        { bass: 50, keys: [62,65,69,72,74,76,77] }, // Dm7
+        { bass: 41, keys: [60,64,65,69,72,76,81] }, // Fmaj7
+        { bass: 43, keys: [62,64,67,71,74,76,79] }, // G6
+        { bass: 40, keys: [59,64,68,71,74,76,80] }  // E7
+      ]
+    },
+    t4: {
+      synth: 'bell', groove: 'artcore', gain: 0.080,
+      chords: [
+        { bass: 41, keys: [60,64,65,69,72,76,77] }, // Fmaj7
+        { bass: 43, keys: [62,64,67,71,74,76,79] }, // G6
+        { bass: 40, keys: [59,62,64,67,71,74,76] }, // Em7
+        { bass: 45, keys: [60,64,67,69,72,76,79] }, // Am7
+        { bass: 50, keys: [62,65,69,72,74,77,81] }, // Dm7
+        { bass: 43, keys: [59,62,65,67,71,74,79] }, // G7
+        { bass: 48, keys: [60,64,67,71,74,76,79] }, // Cmaj9
+        { bass: 40, keys: [59,64,68,71,74,76,83] }  // E7
+      ]
+    },
+    t5: {
+      synth: 'piano', groove: 'breakbeat', gain: 0.095,
+      chords: [
+        { bass: 38, keys: [62,65,69,70,74,77,81] }, // Dm/addb6
+        { bass: 46, keys: [58,62,65,69,70,74,77] }, // Bbmaj7
+        { bass: 43, keys: [58,62,65,67,70,74,79] }, // Gm7
+        { bass: 45, keys: [61,64,67,69,73,76,79] }, // A7
+        { bass: 38, keys: [62,65,69,72,74,77,81] }, // Dm7
+        { bass: 46, keys: [62,65,69,70,74,77,81] }, // Bbmaj7
+        { bass: 48, keys: [60,64,67,70,72,76,79] }, // C7
+        { bass: 45, keys: [61,64,67,69,73,76,81] }, // A7
+        { bass: 38, keys: [62,65,69,72,74,77,81] }  // M65 soaring Dm7 spiral stairs!
+      ]
+    },
+    default: {
+      synth: 'bell', groove: 'pop4', gain: 0.080,
+      chords: [
+        { bass: 45, keys: [60,64,67,69,72,76,79] },
+        { bass: 41, keys: [60,64,65,69,72,76,77] },
+        { bass: 48, keys: [60,64,67,71,72,76,79] },
+        { bass: 43, keys: [59,62,67,69,71,74,79] }
+      ]
+    }
+  };
 
   class HandViewport3D {
     constructor(canvas, wrap, jOv, jW, jC) {
@@ -3829,15 +3908,150 @@
     setCameraPreset(n) { if (CAM_PRESETS[n]) { this.cam = { ...CAM_PRESETS[n] }; this.render(); } }
     toggleHandPreset() { this.handPreset = this.handPreset==='realistic'?'compact':'realistic'; if (this.perf) this.tl = buildFingerTimelines(this.perf.renderedSolved, HAND_PRESETS[this.handPreset]); this.render(); return HAND_PRESETS[this.handPreset].label; }
     toggleNoteColorMode() { this.noteColorMode = this.noteColorMode==='game'?'finger':'game'; this.render(); return this.noteColorMode==='game'?'ゲーム色':'運指色'; }
-    setSound(on) { this.sound=on; if (on) { if (!this.audioCtx) { const AC = window.AudioContext||window.webkitAudioContext; if (AC) this.audioCtx = new AC(); } if (this.audioCtx && this.audioCtx.state==='suspended') this.audioCtx.resume().catch(()=>{}); } }
-    _play(keys) {
-      if (!this.sound||!keys||!keys.length) return;
-      if (!this.audioCtx) { const AC = window.AudioContext||window.webkitAudioContext; if (AC) this.audioCtx = new AC(); }
-      if (!this.audioCtx) return;
-      if (this.audioCtx.state==='suspended') this.audioCtx.resume().catch(()=>{});
-      const fq={1:261.63,2:293.66,3:329.63,4:349.23,5:392,6:440,7:493.88}, now=this.audioCtx.currentTime, v=0.075/Math.sqrt(keys.length);
-      for (const k of keys) { const o=this.audioCtx.createOscillator(), g=this.audioCtx.createGain(); o.type=k%2===0?'triangle':'sine'; o.frequency.setValueAtTime(fq[k]*1.5,now); g.gain.setValueAtTime(0.001,now); g.gain.linearRampToValueAtTime(v,now+0.007); g.gain.exponentialRampToValueAtTime(0.0005,now+0.1); o.connect(g); g.connect(this.audioCtx.destination); o.start(now); o.stop(now+0.11); }
+    setSound(on) { this.sound=on; if (on) this._ensureAudio(); }
+    _ensureAudio() {
+      if (typeof window === 'undefined') return null;
+      if (!this.audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        try { this.audioCtx = new AC(); } catch (_) { return null; }
+      }
+      if (this.audioCtx.state === 'suspended') this.audioCtx.resume().catch(() => {});
+      if (!this._noiseBuf && this.audioCtx.createBuffer) {
+        try {
+          const sr = this.audioCtx.sampleRate || 44100;
+          const len = Math.max(1, Math.floor(sr * 0.12));
+          const buf = this.audioCtx.createBuffer(1, len, sr);
+          const data = buf.getChannelData(0);
+          for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / len);
+          this._noiseBuf = buf;
+        } catch (_) {}
+      }
+      return this.audioCtx;
     }
+    _getSongProfile() {
+      const id = this.perf && this.perf.chartSpec && this.perf.chartSpec.id;
+      return (id && SONG_PROFILES[id]) ? SONG_PROFILES[id] : SONG_PROFILES.default;
+    }
+    _playDrum(kind, now, vol) {
+      const c = this.audioCtx; if (!c || c.state !== 'running') return;
+      try {
+        if (kind === 'kick') {
+          const o = c.createOscillator(), g = c.createGain();
+          o.type = 'sine'; o.frequency.setValueAtTime(148, now); o.frequency.exponentialRampToValueAtTime(42, now + 0.12);
+          g.gain.setValueAtTime(0.0001, now); g.gain.linearRampToValueAtTime(vol, now + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, now + 0.14);
+          o.connect(g); g.connect(c.destination); o.start(now); o.stop(now + 0.15);
+        } else if (this._noiseBuf) {
+          const src = c.createBufferSource(); src.buffer = this._noiseBuf;
+          const fl = c.createBiquadFilter();
+          if (kind === 'snare') { fl.type = 'bandpass'; fl.frequency.value = 1850; fl.Q.value = 0.8; }
+          else { fl.type = 'highpass'; fl.frequency.value = 6400; }
+          const dur = kind === 'snare' ? 0.095 : 0.032;
+          const g = c.createGain();
+          g.gain.setValueAtTime(vol, now); g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+          src.connect(fl); fl.connect(g); g.connect(c.destination); src.start(now); src.stop(now + dur + 0.01);
+        }
+      } catch (_) {}
+    }
+    _playBackingStep(stepIndex) {
+      if (!this.sound) return;
+      const c = this._ensureAudio(); if (!c || c.state !== 'running') return;
+      const prof = this._getSongProfile();
+      const now = c.currentTime;
+      const s16 = stepIndex % 16;
+      const m = Math.floor(stepIndex / 16);
+      const chord = prof.chords[m % prof.chords.length];
+      const gr = prof.groove;
+      if (gr === 'breakbeat') {
+        if (s16 === 0 || s16 === 4 || s16 === 8 || s16 === 10 || s16 === 12) this._playDrum('kick', now, 0.072);
+        if (s16 === 4 || s16 === 12 || s16 === 14) this._playDrum('snare', now, 0.034);
+        if (s16 % 2 === 1) this._playDrum('hat', now, s16 % 4 === 3 ? 0.016 : 0.010);
+      } else if (gr === 'trance') {
+        if (s16 % 4 === 0) this._playDrum('kick', now, 0.068);
+        if (s16 === 4 || s16 === 12) this._playDrum('snare', now, 0.022);
+        if (s16 % 2 === 1) this._playDrum('hat', now, s16 % 4 === 2 ? 0.018 : 0.013);
+      } else if (gr === 'tribal') {
+        if (s16 === 0 || s16 === 6 || s16 === 8 || s16 === 14) this._playDrum('kick', now, 0.062);
+        if (s16 === 4 || s16 === 12) this._playDrum('snare', now, 0.028);
+        if (s16 % 2 === 1) this._playDrum('hat', now, 0.012);
+      } else if (gr === 'artcore') {
+        if (s16 % 4 === 0 || s16 === 14) this._playDrum('kick', now, 0.064);
+        if (s16 === 4 || s16 === 12) this._playDrum('snare', now, 0.030);
+        if (s16 % 2 === 1) this._playDrum('hat', now, 0.014);
+      } else {
+        if (s16 % 4 === 0) this._playDrum('kick', now, 0.056);
+        if (s16 === 4 || s16 === 12) this._playDrum('snare', now, 0.020);
+        if (s16 % 4 === 2) this._playDrum('hat', now, 0.014);
+      }
+      // Synced bassline following measure chord root
+      const bassHit = gr === 'trance' ? (s16 % 4 === 2)
+        : gr === 'breakbeat' ? (s16 % 2 === 0)
+        : (s16 === 0 || s16 === 6 || s16 === 8 || s16 === 14);
+      if (bassHit) {
+        try {
+          const bFreq = midiToHz(chord.bass + (s16 === 14 ? 7 : 0));
+          const o = c.createOscillator(), fl = c.createBiquadFilter(), g = c.createGain();
+          o.type = (gr === 'trance' || gr === 'breakbeat') ? 'sawtooth' : 'triangle';
+          o.frequency.setValueAtTime(bFreq, now);
+          fl.type = 'lowpass'; fl.frequency.setValueAtTime(gr === 'breakbeat' ? 520 : 420, now);
+          const dur = gr === 'breakbeat' ? 0.095 : 0.17;
+          const bVol = gr === 'breakbeat' ? 0.032 : 0.036;
+          g.gain.setValueAtTime(0.0001, now); g.gain.linearRampToValueAtTime(bVol, now + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+          o.connect(fl); fl.connect(g); g.connect(c.destination); o.start(now); o.stop(now + dur + 0.015);
+        } catch (_) {}
+      }
+    }
+    _playKeyNotes(keys, stepIndex = 0) {
+      if (!this.sound || !keys || !keys.length) return;
+      const c = this._ensureAudio(); if (!c || c.state !== 'running') return;
+      const prof = this._getSongProfile();
+      const chord = prof.chords[Math.floor(stepIndex / 16) % prof.chords.length];
+      const now = c.currentTime;
+      const baseV = prof.gain / Math.sqrt(keys.length);
+      for (const k of keys) {
+        const midi = chord.keys[clamp(k - 1, 0, 6)];
+        const freq = midiToHz(midi);
+        try {
+          if (prof.synth === 'supersaw') {
+            const fl = c.createBiquadFilter(); fl.type = 'lowpass'; fl.frequency.setValueAtTime(3400, now); fl.frequency.exponentialRampToValueAtTime(900, now + 0.14);
+            const g = c.createGain(); g.gain.setValueAtTime(0.0001, now); g.gain.linearRampToValueAtTime(baseV * 0.72, now + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, now + 0.15);
+            fl.connect(g); g.connect(c.destination);
+            for (const det of [-9, 9]) {
+              const o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(freq, now); o.detune.setValueAtTime(det, now);
+              o.connect(fl); o.start(now); o.stop(now + 0.165);
+            }
+          } else if (prof.synth === 'piano') {
+            const fl = c.createBiquadFilter(); fl.type = 'lowpass'; fl.frequency.setValueAtTime(4200, now); fl.frequency.exponentialRampToValueAtTime(1100, now + 0.17);
+            const g = c.createGain(); g.gain.setValueAtTime(0.0001, now); g.gain.linearRampToValueAtTime(baseV * 0.9, now + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, now + 0.18);
+            fl.connect(g); g.connect(c.destination);
+            const o1 = c.createOscillator(); o1.type = 'triangle'; o1.frequency.setValueAtTime(freq, now); o1.connect(fl); o1.start(now); o1.stop(now + 0.19);
+            const o2 = c.createOscillator(); o2.type = 'sawtooth'; o2.frequency.setValueAtTime(freq * 2, now);
+            const g2 = c.createGain(); g2.gain.value = 0.28; o2.connect(g2); g2.connect(fl); o2.start(now); o2.stop(now + 0.13);
+          } else if (prof.synth === 'bell') {
+            const o1 = c.createOscillator(), o2 = c.createOscillator(), g = c.createGain(), g2 = c.createGain();
+            o1.type = 'sine'; o1.frequency.setValueAtTime(freq, now);
+            o2.type = 'triangle'; o2.frequency.setValueAtTime(freq * 2.0, now);
+            g.gain.setValueAtTime(0.0001, now); g.gain.linearRampToValueAtTime(baseV, now + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, now + 0.18);
+            g2.gain.value = 0.32;
+            o1.connect(g); o2.connect(g2); g2.connect(g); g.connect(c.destination);
+            o1.start(now); o2.start(now); o1.stop(now + 0.20); o2.stop(now + 0.14);
+          } else if (prof.synth === 'pluck') {
+            const o = c.createOscillator(), fl = c.createBiquadFilter(), g = c.createGain();
+            o.type = 'square'; o.frequency.setValueAtTime(freq, now);
+            fl.type = 'lowpass'; fl.frequency.setValueAtTime(2800, now); fl.frequency.exponentialRampToValueAtTime(480, now + 0.09);
+            g.gain.setValueAtTime(0.0001, now); g.gain.linearRampToValueAtTime(baseV * 0.85, now + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, now + 0.11);
+            o.connect(fl); fl.connect(g); g.connect(c.destination); o.start(now); o.stop(now + 0.125);
+          } else {
+            const o = c.createOscillator(), fl = c.createBiquadFilter(), g = c.createGain();
+            o.type = k % 2 === 0 ? 'square' : 'triangle'; o.frequency.setValueAtTime(freq, now);
+            fl.type = 'lowpass'; fl.frequency.setValueAtTime(2400, now);
+            g.gain.setValueAtTime(0.0001, now); g.gain.linearRampToValueAtTime(baseV * (k % 2 === 0 ? 0.58 : 0.95), now + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, now + 0.12);
+            o.connect(fl); fl.connect(g); g.connect(c.destination); o.start(now); o.stop(now + 0.135);
+          }
+        } catch (_) {}
+      }
+    }
+    _play(keys) { this._playKeyNotes(keys, Math.max(0, this.lastStep)); }
     loadPerformance(perf, onP, onC) { this.stop(); this.perf=perf; this.onP=onP; this.onC=onC; this.tSteps=0; this.lastStep=-1; this.tl=buildFingerTimelines(perf.renderedSolved, HAND_PRESETS[this.handPreset]); this.jOv.classList.remove('show'); this.render(); }
     start() {
       if (!this.perf) return; this.playing=true; this.lastMs=performance.now();
@@ -3848,7 +4062,11 @@
         if (this.jTimer>0) { this.jTimer-=dt; if (this.jTimer<=0) this.jOv.classList.remove('show'); }
         const total=this.perf.stepTimeline.length, cur=Math.min(total-1, Math.floor(this.tSteps+0.0001));
         if (cur>this.lastStep && cur>=0) {
-          for (let i=this.lastStep+1; i<=cur; i++) { const st=this.perf.stepTimeline[i]; if (st&&st.judgments.length) { this._showJ(st.worstJudge, st.comboAfter); this._play(this.perf.renderedSolved[i].keys); } }
+          for (let i=this.lastStep+1; i<=cur; i++) {
+            this._playBackingStep(i);
+            const st=this.perf.stepTimeline[i];
+            if (st&&st.judgments.length) { this._showJ(st.worstJudge, st.comboAfter); this._playKeyNotes(this.perf.renderedSolved[i].keys, i); }
+          }
           this.lastStep=cur; if (this.onP&&this.perf.stepTimeline[cur]) this.onP(cur, total, this.perf.stepTimeline[cur]);
         }
         this.render();
@@ -4001,46 +4219,118 @@
         src.start();
       } catch (_) {}
     }
+    function snare(vol = 0.018) {
+      const c = ensureCtx();
+      if (!c || c.state !== 'running') return;
+      try {
+        const len = Math.max(1, Math.floor(c.sampleRate * 0.085));
+        const buf = c.createBuffer(1, len, c.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / len);
+        const src = c.createBufferSource(); src.buffer = buf;
+        const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1800; bp.Q.value = 0.8;
+        const g = c.createGain(); g.gain.value = vol;
+        src.connect(bp); bp.connect(g); g.connect(c.destination);
+        src.start();
+      } catch (_) {}
+    }
+    function pad(freqs, dur = 1.2, vol = 0.012) {
+      const c = ensureCtx();
+      if (!c || c.state !== 'running' || !freqs || !freqs.length) return;
+      try {
+        const t0 = c.currentTime;
+        const fl = c.createBiquadFilter(); fl.type = 'lowpass'; fl.frequency.setValueAtTime(1100, t0);
+        const g = c.createGain();
+        g.gain.setValueAtTime(0.0001, t0); g.gain.linearRampToValueAtTime(vol, t0 + 0.08); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+        fl.connect(g); g.connect(c.destination);
+        for (const f of freqs) {
+          const o = c.createOscillator(); o.type = 'triangle'; o.frequency.setValueAtTime(f, t0);
+          o.connect(fl); o.start(t0); o.stop(t0 + dur + 0.03);
+        }
+      } catch (_) {}
+    }
     const BGM_DATA = {
       title: {
-        bpm: 112,
-        bass: [130.8,0,0,0, 110.0,0,0,0, 87.3,0,0,0, 98.0,0,0,0],
-        lead: [523.3,0,659.3,0, 784.0,0,659.3,0, 440.0,0,523.3,0, 659.3,0,587.3,0, 349.2,0,440.0,0, 523.3,0,659.3,0, 392.0,0,493.9,0, 587.3,0,493.9,0]
+        bpm: 112, style: 'calm', leadType: 'triangle', leadVol: 0.024,
+        pads: [[261.6,329.6,392.0],[220.0,261.6,329.6],[174.6,220.0,261.6],[196.0,246.9,293.7]],
+        bass: [130.8,0,0,0,130.8,0,0,0, 110.0,0,0,0,110.0,0,0,0, 87.3,0,0,0,87.3,0,0,0, 98.0,0,0,0,98.0,0,123.5,0],
+        lead: [523.3,0,659.3,0,784.0,0,659.3,0, 440.0,0,523.3,0,659.3,0,587.3,0, 349.2,0,440.0,0,523.3,0,659.3,0, 392.0,0,493.9,0,587.3,0,493.9,0]
       },
-      train: {
-        bpm: 124,
-        bass: [146.8,0,146.8,0, 110.0,0,110.0,0, 130.8,0,130.8,0, 146.8,0,164.8,0],
-        lead: [587.3,0,740.0,880.0, 0,740.0,587.3,0, 523.3,0,659.3,784.0, 0,659.3,587.3,0]
+      // Phase 1 (W1-8 / 六段): sunny bright studio groove in C major
+      train_p1: {
+        bpm: 120, style: 'p1', leadType: 'triangle', leadVol: 0.025,
+        pads: [[261.6,329.6,392.0],[196.0,246.9,293.7],[220.0,261.6,329.6],[174.6,220.0,261.6]],
+        bass: [130.8,0,130.8,0,164.8,0,130.8,0, 98.0,0,98.0,0,146.8,0,98.0,0, 110.0,0,110.0,0,130.8,0,110.0,0, 87.3,0,87.3,0,110.0,0,130.8,0],
+        lead: [523.3,0,659.3,784.0,0,659.3,587.3,0, 493.9,0,587.3,784.0,0,659.3,587.3,0, 523.3,0,440.0,659.3,0,587.3,523.3,0, 440.0,0,523.3,698.5,0,659.3,587.3,0]
+      },
+      // Phase 2 (W9-16 / 七段): energetic forward-momentum groove in D major
+      train_p2: {
+        bpm: 128, style: 'p2', leadType: 'triangle', leadVol: 0.026,
+        pads: [[293.7,370.0,440.0],[220.0,277.2,329.6],[246.9,293.7,370.0],[196.0,246.9,293.7]],
+        bass: [146.8,0,146.8,146.8,0,146.8,164.8,0, 110.0,0,110.0,110.0,0,110.0,138.6,0, 123.5,0,123.5,123.5,0,123.5,146.8,0, 98.0,0,98.0,123.5,0,146.8,164.8,0],
+        lead: [587.3,740.0,880.0,0,740.0,0,880.0,987.8, 880.0,659.3,554.4,0,659.3,0,740.0,0, 740.0,587.3,493.9,0,587.3,740.0,880.0,0, 784.0,0,740.0,659.3,587.3,0,659.3,0]
+      },
+      // Phase 3 (W17-24 / 九段): intense minor trance in A minor
+      train_p3: {
+        bpm: 138, style: 'p3', leadType: 'sawtooth', leadVol: 0.015,
+        pads: [[220.0,261.6,329.6],[174.6,220.0,261.6],[261.6,329.6,392.0],[196.0,246.9,293.7]],
+        bass: [0,110.0,0,110.0,0,110.0,0,110.0, 0,87.3,0,87.3,0,87.3,0,87.3, 0,130.8,0,130.8,0,130.8,0,130.8, 0,98.0,0,98.0,0,98.0,123.5,0],
+        lead: [440.0,523.3,659.3,880.0,784.0,659.3,523.3,659.3, 523.3,698.5,880.0,1046.5,880.0,698.5,587.3,698.5, 523.3,659.3,784.0,1046.5,987.8,784.0,659.3,784.0, 493.9,587.3,784.0,987.8,880.0,784.0,659.3,587.3]
+      },
+      // Phase 4 (W25-32 / 十段): dramatic climax finale in D minor
+      train_p4: {
+        bpm: 148, style: 'p4', leadType: 'sawtooth', leadVol: 0.017,
+        pads: [[293.7,349.2,440.0],[233.1,293.7,349.2],[261.6,329.6,392.0],[220.0,277.2,329.6]],
+        bass: [73.4,146.8,73.4,146.8,73.4,146.8,73.4,146.8, 58.3,116.5,58.3,116.5,58.3,116.5,58.3,116.5, 65.4,130.8,65.4,130.8,65.4,130.8,65.4,130.8, 55.0,110.0,55.0,110.0,55.0,110.0,69.3,138.6],
+        lead: [587.3,0,698.5,880.0,1046.5,880.0,698.5,880.0, 932.3,0,880.0,698.5,587.3,698.5,880.0,0, 1046.5,0,932.3,880.0,784.0,880.0,1046.5,1174.7, 1108.7,0,1046.5,880.0,784.0,698.5,659.3,554.4]
       },
       event: {
-        bpm: 108,
-        bass: [196.0,0,0,0, 164.8,0,0,0, 174.6,0,0,0, 146.8,0,0,0],
-        lead: [392.0,0,493.9,0, 587.3,0,0,0, 523.3,0,440.0,0, 392.0,0,329.6,0]
+        bpm: 108, style: 'calm', leadType: 'sine', leadVol: 0.024,
+        pads: [[196.0,246.9,293.7],[164.8,196.0,246.9],[174.6,220.0,261.6],[146.8,174.6,220.0]],
+        bass: [98.0,0,0,0,98.0,0,0,0, 82.4,0,0,0,82.4,0,0,0, 87.3,0,0,0,87.3,0,0,0, 73.4,0,0,0,98.0,0,0,0],
+        lead: [392.0,0,493.9,0,587.3,0,0,0, 523.3,0,440.0,0,392.0,0,329.6,0, 349.2,0,440.0,0,523.3,0,0,0, 440.0,0,392.0,0,293.7,0,0,0]
       },
       dan: {
-        bpm: 150,
+        bpm: 150, style: 'dan', leadType: 'triangle', leadVol: 0.026,
+        pads: [[220.0,261.6,329.6],[174.6,220.0,261.6],[261.6,329.6,392.0],[164.8,207.7,246.9]],
         bass: [110.0,0,110.0,0, 130.8,0,130.8,0, 146.8,0,146.8,0, 164.8,0,130.8,0],
         lead: [440.0,523.3,659.3,880.0, 659.3,523.3,440.0,523.3, 587.3,698.5,880.0,1046.5, 880.0,698.5,659.3,587.3]
       }
     };
+    BGM_DATA.train = BGM_DATA.train_p1;
     function tickBgm() {
       if (!bgmOn || curTrack === 'none') { stopLoop(); return; }
       const c = ensureCtx();
       if (!c || c.state !== 'running') return;
       const d = BGM_DATA[curTrack]; if (!d) return;
-      const i16 = step % 16;
-      const bs = d.bass[i16];
+      const s32 = step % 32;
+      const m = Math.floor(s32 / 8);
+      if (d.pads && step % 8 === 0) {
+        const pd = d.pads[m % d.pads.length];
+        pad(pd, (60 / Math.max(80, curBpm)) * 4.2, d.style === 'p4' || d.style === 'p3' ? 0.014 : 0.011);
+      }
+      const bs = d.bass[step % d.bass.length];
       const ld = d.lead[step % d.lead.length];
-      if (curTrack === 'dan') {
-        if (step % 2 === 0) kick(0.055);
-        if (step % 2 === 1) hat(0.018);
-        if (bs) tone(bs, 0.16, 'sawtooth', 0.022);
-        if (ld) tone(ld, 0.10, 'triangle', 0.026);
+      if (d.style === 'dan' || d.style === 'p3' || d.style === 'p4') {
+        if (step % 2 === 0) kick(d.style === 'p4' ? 0.052 : 0.045);
+        if (step % 4 === 2 && d.style === 'p4') snare(0.016);
+        if (step % 2 === 1) hat(d.style === 'p4' ? 0.016 : 0.012);
+        if (bs) tone(bs, d.style === 'p4' ? 0.11 : 0.15, 'sawtooth', d.style === 'p4' ? 0.018 : 0.020);
+        if (ld) tone(ld, d.style === 'p4' ? 0.12 : 0.11, d.leadType || 'triangle', d.leadVol || 0.022);
+      } else if (d.style === 'p2') {
+        if (step % 2 === 0) kick(0.036);
+        if (step % 4 === 2) snare(0.012);
+        if (step % 2 === 1) hat(0.010);
+        if (bs) tone(bs, 0.18, 'triangle', 0.026);
+        if (ld) tone(ld, 0.16, d.leadType || 'triangle', d.leadVol || 0.024);
+      } else if (d.style === 'p1') {
+        if (step % 4 === 0) kick(0.028);
+        if (step % 4 === 2) hat(0.009);
+        if (bs) tone(bs, 0.24, 'sine', 0.026);
+        if (ld) tone(ld, 0.18, d.leadType || 'triangle', d.leadVol || 0.024);
       } else {
-        if (curTrack === 'train' && step % 4 === 0) kick(0.026);
-        if (curTrack === 'train' && step % 4 === 2) hat(0.009);
-        if (bs) tone(bs, 0.34, 'sine', 0.028);
-        if (ld) tone(ld, curTrack === 'title' ? 0.24 : 0.19, 'triangle', curTrack === 'title' ? 0.024 : 0.022);
+        if (bs) tone(bs, 0.36, 'sine', 0.024);
+        if (ld) tone(ld, curTrack === 'title' ? 0.26 : 0.22, d.leadType || 'triangle', d.leadVol || 0.022);
       }
       step++;
     }
@@ -4231,7 +4521,7 @@
   }
 
   window.IIDXCareer = {
-    HAND_PRESETS, EXTRA_FINGERINGS, STAT_RANKS, READING_RANKS, GROWTH_TYPES, TIER_ORDER, MAX_TIER_IDX, ABILITY_FAMILIES, ABILITY_DEFS, BACKGROUNDS, GAME_TIPS, FOCUS_THEMES, ACTIONS, SoundEngine, Codex, SPECIAL_CODEX_EVENTS, DAN_CODEX_LIST,
+    HAND_PRESETS, EXTRA_FINGERINGS, STAT_RANKS, READING_RANKS, GROWTH_TYPES, TIER_ORDER, MAX_TIER_IDX, ABILITY_FAMILIES, ABILITY_DEFS, BACKGROUNDS, GAME_TIPS, FOCUS_THEMES, ACTIONS, SONG_PROFILES, SoundEngine, Codex, SPECIAL_CODEX_EVENTS, DAN_CODEX_LIST,
     get EVENTS() { return EVENTS; },
     getStatRankInfo, getReadingRankInfo, isAtRankGate, isAtReadingGate, getRankUpProb, applyStatGainWithGate, applyReadingGainWithGate, resolveSpecialChoice, buildMysteryMailEvent, applyDan8SurprisePass, applyKaiden3YearsGrowth, evaluateBattleWinner, formatArrowTier, tryEarlyWeekBlueBonus,
     parseAbilityId, getAbilityTier, getAbilityTierIndex, getAbilityDef, hasAbility, grantOrUpgradeAbility, upgradeRandomAbility, upgradeDistinctAbilities, removeRandomRedAbility, grantRandomOfType,
@@ -4289,12 +4579,16 @@
       if ($('rankPlayCount')) $('rankPlayCount').textContent = txt;
     } catch (_) {}
   }
+  function getTrainPhaseTrack() {
+    const ph = appState.trainee ? clamp(appState.trainee.phase || Math.ceil((appState.trainee.week || 1) / 8), 1, 4) : 1;
+    return `train_p${ph}`;
+  }
   function showView(name) {
     if (appState.weekRunning && name !== 'train') setStageIdleMode();
     tournVP.stop(); freeVP.stop(); stopBattleLoop();
     for (const [k, el] of Object.entries(views)) el.classList.toggle('hidden', k !== name);
     if (name === 'title') { refreshResumeButton(); refreshTitlePlayCount(); }
-    if (name === 'train') SoundEngine.setBgm(appState.weekRunning ? 'event' : 'train');
+    if (name === 'train') SoundEngine.setBgm(appState.weekRunning ? 'event' : getTrainPhaseTrack());
     else if (name === 'tournament' || name === 'free') SoundEngine.setBgm('none');
     else if (name === 'battle') SoundEngine.setBgm('dan', 150);
     else SoundEngine.setBgm('title');
@@ -4537,7 +4831,7 @@
     $('stageRunBar').classList.add('hidden');
     $('stageDialogue').classList.add('hidden');
     $('plannerDock').classList.remove('hidden');
-    if (views.train && !views.train.classList.contains('hidden')) SoundEngine.setBgm('train');
+    if (views.train && !views.train.classList.contains('hidden')) SoundEngine.setBgm(getTrainPhaseTrack());
   }
   function refreshUnifiedHud() {
     const t = appState.trainee; if (!t) return;
@@ -4577,6 +4871,9 @@
   function renderTrainScreen() {
     refreshUnifiedHud();
     shuffleTip();
+    if (!appState.weekRunning && views.train && !views.train.classList.contains('hidden')) {
+      SoundEngine.setBgm(getTrainPhaseTrack());
+    }
     const focusShortMap = { finger_push: '指押し', hokuto_push: '北斗', form_sight: 'フォーム', research: '運指研究' };
     $('focusGrid').innerHTML = FOCUS_THEMES.map(ft => `<button type="button" class="focus-btn ${appState.selectedFocus===ft.id?'selected':''}" data-focus="${ft.id}"><span class="focus-radio" aria-hidden="true"></span><span class="fc-full">${ft.label}</span><span class="fc-short">${focusShortMap[ft.id] || ft.label}</span></button>`).join('');
     $('focusGrid').querySelectorAll('[data-focus]').forEach(b => b.onclick = () => { SoundEngine.playSe('click'); appState.selectedFocus = b.dataset.focus; renderTrainScreen(); });
