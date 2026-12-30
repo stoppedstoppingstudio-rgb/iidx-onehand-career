@@ -290,6 +290,32 @@
     from { opacity: 0.45; transform: scale(1.02); }
     to   { opacity: 1; transform: scale(1); }
   }
+  .stage-magic-fx {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 3;
+    opacity: 0;
+  }
+  .stage-magic-fx.play-shimmer {
+    background: radial-gradient(circle at 50% 48%, rgba(255, 250, 200, 0.72) 0%, rgba(56, 189, 248, 0.34) 38%, rgba(56, 189, 248, 0) 72%);
+    animation: vaseShimmerFlash 0.85s ease-out forwards;
+  }
+  .stage-magic-fx.play-magic {
+    background: radial-gradient(circle at 50% 46%, rgba(255, 255, 255, 0.96) 0%, rgba(125, 211, 252, 0.82) 32%, rgba(250, 204, 21, 0.45) 60%, rgba(14, 165, 233, 0) 86%);
+    animation: magicGenieFlash 1.15s ease-out forwards;
+  }
+  @keyframes vaseShimmerFlash {
+    0%   { opacity: 0; transform: scale(0.85); }
+    35%  { opacity: 0.9; transform: scale(1.05); }
+    100% { opacity: 0; transform: scale(1.18); }
+  }
+  @keyframes magicGenieFlash {
+    0%   { opacity: 0; transform: scale(0.7); filter: brightness(1.0); }
+    20%  { opacity: 1; transform: scale(1.08); filter: brightness(1.45); }
+    45%  { opacity: 0.88; transform: scale(1.15); filter: brightness(1.25); }
+    100% { opacity: 0; transform: scale(1.3); filter: brightness(1.0); }
+  }
   .train-idle-char {
     position: absolute;
     left: 50%;
@@ -1216,6 +1242,7 @@
 
       <div class="train-visual-stage">
         <img class="train-bg-img" id="trainBgImg" src="./assets/bg_studio.jpg" alt="背景">
+        <div class="stage-magic-fx" id="stageMagicFx" aria-hidden="true"></div>
         <img class="train-idle-char" id="trainIdleChar" src="./assets/char_trainee.png" alt="キャラクター">
         <div class="stage-status-alerts">
           <span id="stageTendonAlert" class="chip chip-red hidden">⚠ 腱鞘炎中</span>
@@ -3181,6 +3208,19 @@
       ]
     };
   }
+  function buildBeautyFanEvent(trainee) {
+    const djName = (trainee && trainee.name) ? trainee.name : 'あなた';
+    return {
+      kind: 'beauty_fan',
+      title: '✨ ファンだという美女に声をかけられた！',
+      image: 'assets/scene_event_beauty.jpg',
+      text: `「もしかして ${djName} さんですか？ ずっとファンなんです！ よかったらちょっとあっちでお話しませんか？」`,
+      choices: [
+        { id: 'follow', label: 'ついていく' },
+        { id: 'greet',  label: '挨拶だけで済ませる' }
+      ]
+    };
+  }
   function buildRivalEvent(phase) {
     const rv = RIVAL_POOL.find(r => r.phase === clamp(phase || 1, 1, 4)) || RIVAL_POOL[0];
     return {
@@ -3343,6 +3383,63 @@
       } else {
         addReading(trainee, 0.22, rng, rankUps);
         return `👁 怪しい目薬をさしてみた！視界が異常にクリアになった！ 認識力↑↑↑${rankUps.length ? ` ★${rankUps.slice(0,2).join(', ')}` : ''}`;
+      }
+    } else if (specEvent.kind === 'beauty_fan') {
+      const beautyImg = 'assets/scene_event_beauty.jpg';
+      const vaseImg = 'assets/scene_event_vase.jpg';
+      const genieImg = 'assets/scene_event_genie.jpg';
+      if (choiceId === 'greet') {
+        addForm(trainee, 1.5, rng, rankUps);
+        addFatigue(trainee, -3);
+        const rk = rankUps.length ? ` ★${rankUps.slice(0,2).join(', ')}` : '';
+        const msg = `「応援ありがとうございます！」と爽やかに挨拶だけ済ませて筐体へ戻った。気分が引き締まった！ フォーム↑ / 疲労↓${rk}`;
+        specEvent._resultMeta = {
+          outcome: 'greet', image: beautyImg,
+          beats: [{ img: beautyImg, head: '<span>✨ 爽やかに挨拶した</span>', text: msg, se: 'up1', fx: '' }]
+        };
+        return msg;
+      } else {
+        const roll = rng();
+        if (roll < 0.92) {
+          addReading(trainee, 0.06, rng, rankUps);
+          const rk = rankUps.length ? ` ★${rankUps.slice(0,2).join(', ')}` : '';
+          const finalText = `……人生そう甘くないらしい。余計なことを考えず実力で十段を目指そうと、すぐに断って席を立った！（認識力↑${rk}）`;
+          specEvent._resultMeta = {
+            outcome: 'refuse', image: vaseImg,
+            beats: [
+              { img: vaseImg, head: '<span>🫖 案内された席につくなり…</span>', text: '美女「あの…実はこの壺を買うと、十段に合格できるんですよ…。」', se: 'event', fx: '' },
+              { img: vaseImg, head: '<span>⚡ すぐに断って席を立った！</span>', text: finalText, se: 'up1', fx: '' }
+            ]
+          };
+          return finalText;
+        } else if (roll < 0.99) {
+          addReading(trainee, 0.13, rng, rankUps);
+          const rk = rankUps.length ? ` ★${rankUps.slice(0,2).join(', ')}` : '';
+          const finalText = `「そ、そうなんですか…」勢いに押されて断り切れず買ってしまった。その瞬間、壺が一瞬だけ怪しく光った気がした…。（認識力↑↑${rk}）`;
+          specEvent._resultMeta = {
+            outcome: 'buy', image: vaseImg,
+            beats: [
+              { img: vaseImg, head: '<span>🫖 案内された席につくなり…</span>', text: '美女「あの…実はこの壺を買うと、十段に合格できるんですよ…。」', se: 'event', fx: '' },
+              { img: vaseImg, head: '<span>✨ 壺が一瞬光った気がした…</span>', text: finalText, se: 'up2', fx: 'shimmer' }
+            ]
+          };
+          return finalText;
+        } else {
+          addReading(trainee, 0.26, rng, rankUps, false, 0.25);
+          const rk = rankUps.length ? ` ★${rankUps.slice(0,2).join(', ')}` : '';
+          const finalText = `「……あれ、気づいたら美女もいなくなってる…。帰ろう。」なんと、両手十段の地力がついたようだ…なぜ両手…。（認識力↑↑↑${rk}）`;
+          specEvent._resultMeta = {
+            outcome: 'genie', image: genieImg,
+            beats: [
+              { img: vaseImg,  head: '<span>🫖 怪しげな壺を手にした…</span>', text: '美女「この壺を買うと、十段に合格できるんですよ…。」　「へぇ、どれどれ…」壺を手に取り軽くこすってみると――', se: 'event', fx: '' },
+              { img: genieImg, head: '<span>🧞 青い魔神が飛び出した！！</span>', text: 'ボワッ！！ なんと壺から青い魔神が飛び出した！　魔神「よくぞ呼び出したな。願いをかなえてやろう」', se: 'special', fx: 'shimmer' },
+              { img: genieImg, head: '<span>🧞 魔神への願い</span>', text: '「十段に合格したい！」　魔神「フハハ、たやすいことだ！」', se: 'click', fx: '' },
+              { img: genieImg, head: '<span>✨ 魔神の力があふれ出す！！</span>', text: '眩い青い光が全身を包み込む…！！　魔神「願いはかなえた。ではさらば！」', se: 'rankUp', fx: 'magic' },
+              { img: vaseImg,  head: '<span>🌟 奇跡の余韻</span>', text: finalText, se: 'clear', fx: '' }
+            ]
+          };
+          return finalText;
+        }
       }
     }
     return '変化なし';
@@ -3673,6 +3770,10 @@
       } else if (action.id === 'home' && rng() < 0.01) {
         // 家練習の1%で謎の郵便物が届く3択イベント
         specialEvent = buildMysteryMailEvent();
+      } else if (action.id === 'arcade' && !trainee.triggeredSpecials.includes('beauty_fan') && rng() < 0.015) {
+        // ゲーセンレア枠：ファンだという美女と不思議な壺（魔神）イベント
+        trainee.triggeredSpecials.push('beauty_fan');
+        specialEvent = buildBeautyFanEvent(trainee);
       } else if (action.kind === 'practice' && !trainee.triggeredSpecials.includes('scratch_eureka') && rng() < 0.01) {
         // ゲーセン/家練習レア枠：スクラッチを左手で回さなくてもいい！
         trainee.triggeredSpecials.push('scratch_eureka');
@@ -4414,6 +4515,7 @@
     { id: 'sp_scratch',   title: 'スクラッチのひらめき',           image: 'assets/scene_event_awaken.jpg',  note: '足・顎・回さないの3択' },
     { id: 'sp_home_arc',  title: '調子が良くてゲーセンへ直行',     image: 'assets/scene_arcade.jpg',        note: '疲労そのまま練習効果2倍' },
     { id: 'sp_mail',      title: '謎の郵便物',                     image: 'assets/scene_event_mail.jpg',    note: '家練習時の3択イベント' },
+    { id: 'sp_beauty',    title: 'ファンだという美女と不思議な壺', image: 'assets/scene_event_beauty.jpg',  note: 'ゲーセンのレア特別イベント' },
     { id: 'sp_dan8',      title: '八段 記念受験',                  image: 'assets/scene_event_awaken.jpg',  note: '七段合格後の強制イベント' },
     { id: 'sp_kaiden',    title: 'そして3年後…皆伝挑戦',           image: 'assets/scene_event_awaken.jpg',  note: '十段合格後の3年後イベント' }
   ];
@@ -4523,7 +4625,7 @@
   window.IIDXCareer = {
     HAND_PRESETS, EXTRA_FINGERINGS, STAT_RANKS, READING_RANKS, GROWTH_TYPES, TIER_ORDER, MAX_TIER_IDX, ABILITY_FAMILIES, ABILITY_DEFS, BACKGROUNDS, GAME_TIPS, FOCUS_THEMES, ACTIONS, SONG_PROFILES, SoundEngine, Codex, SPECIAL_CODEX_EVENTS, DAN_CODEX_LIST,
     get EVENTS() { return EVENTS; },
-    getStatRankInfo, getReadingRankInfo, isAtRankGate, isAtReadingGate, getRankUpProb, applyStatGainWithGate, applyReadingGainWithGate, resolveSpecialChoice, buildMysteryMailEvent, applyDan8SurprisePass, applyKaiden3YearsGrowth, evaluateBattleWinner, formatArrowTier, tryEarlyWeekBlueBonus,
+    getStatRankInfo, getReadingRankInfo, isAtRankGate, isAtReadingGate, getRankUpProb, applyStatGainWithGate, applyReadingGainWithGate, resolveSpecialChoice, buildMysteryMailEvent, buildBeautyFanEvent, applyDan8SurprisePass, applyKaiden3YearsGrowth, evaluateBattleWinner, formatArrowTier, tryEarlyWeekBlueBonus,
     parseAbilityId, getAbilityTier, getAbilityTierIndex, getAbilityDef, hasAbility, grantOrUpgradeAbility, upgradeRandomAbility, upgradeDistinctAbilities, removeRandomRedAbility, grantRandomOfType,
     parseCSV, parseEventsCSV, evalEventCondition, applyEventEffect, reloadEventsFromCSV,
     TOURNAMENT_CHARTS, FREEPLAY_PRESETS, createTrainee, parseChart, computeChartKeyDensities,
@@ -4823,8 +4925,17 @@
     img.onerror = () => { img.onerror = null; img.src = './assets/bg_studio.jpg'; };
     if (img.getAttribute('src') !== target) { img.style.animation = 'none'; void img.offsetWidth; img.style.animation = 'sceneFade 0.3s ease'; img.src = target; }
   }
+  function triggerStageMagicFx(mode) {
+    const fx = $('stageMagicFx');
+    if (!fx) return;
+    fx.classList.remove('play-magic', 'play-shimmer');
+    if (!mode) return;
+    void fx.offsetWidth;
+    fx.classList.add(mode === 'magic' ? 'play-magic' : 'play-shimmer');
+  }
   function setStageIdleMode() {
     appState.weekRunning = false;
+    triggerStageMagicFx('');
     setStageBg('assets/bg_studio.jpg');
     $('trainIdleChar').classList.remove('hidden');
     $('trainSpeech').classList.remove('hidden');
@@ -5022,7 +5133,7 @@
         skipMode = false;
         SoundEngine.playSe('special');
         const se = res.specialEvent, seImg = se.image || ACTION_SCENE_IMAGES[actionId] || 'assets/scene_event_awaken.jpg';
-        const spMap = { dr_microswitch:'sp_dr', rival:'sp_rival', burglar:'sp_burglar', runaway:'sp_runaway', awakening:'sp_awakening', arcade_crowd:'sp_crowd', master_movie:'sp_movie', scratch_eureka:'sp_scratch', home_to_arcade:'sp_home_arc', mystery_mail:'sp_mail' };
+        const spMap = { dr_microswitch:'sp_dr', rival:'sp_rival', burglar:'sp_burglar', runaway:'sp_runaway', awakening:'sp_awakening', arcade_crowd:'sp_crowd', master_movie:'sp_movie', scratch_eureka:'sp_scratch', home_to_arcade:'sp_home_arc', mystery_mail:'sp_mail', beauty_fan:'sp_beauty' };
         if (spMap[se.kind]) Codex.recordEvent(spMap[se.kind]);
         if (se.autoApplied) {
           t.historyLog.push(`第${t.week}週: ${se.title}`);
@@ -5038,11 +5149,38 @@
                 const evBefore = snapshotTraineeStats(t);
                 const msg = resolveSpecialChoice(t, se, btn.dataset.sp, Math.random);
                 Codex.recordTrainee(t);
-                refreshUnifiedHud();
-                triggerStatEffects(evBefore, t, true);
-                playEffectSe(msg);
                 t.historyLog.push(`第${t.week}週: ${se.title} → ${msg}`);
-                showDialogue(seImg, `<span>⚡ ${se.title}</span>`, msg, [], `<button type="button" class="btn primary btn-sm" id="btnStageNext">次へ ▶</button>`, () => { $('btnStageNext').onclick = advanceDay; }, advanceDay);
+                const meta = se._resultMeta;
+                if (meta && Array.isArray(meta.beats) && meta.beats.length > 0) {
+                  const beats = meta.beats;
+                  const showBeat = idx => {
+                    const b = beats[idx];
+                    const isLast = idx >= beats.length - 1;
+                    const nextFn = isLast ? () => { triggerStageMagicFx(''); advanceDay(); } : () => showBeat(idx + 1);
+                    if (b.se) SoundEngine.playSe(b.se);
+                    triggerStageMagicFx(b.fx || '');
+                    if (isLast) {
+                      refreshUnifiedHud();
+                      triggerStatEffects(evBefore, t, true);
+                      playEffectSe(msg);
+                    }
+                    showDialogue(
+                      b.img || meta.image || seImg,
+                      b.head || `<span>⚡ ${se.title}</span>`,
+                      b.text,
+                      [],
+                      `<button type="button" class="btn primary btn-sm" id="btnStageNext">次へ ▶</button>`,
+                      () => { $('btnStageNext').onclick = nextFn; },
+                      nextFn
+                    );
+                  };
+                  showBeat(0);
+                } else {
+                  refreshUnifiedHud();
+                  triggerStatEffects(evBefore, t, true);
+                  playEffectSe(msg);
+                  showDialogue(seImg, `<span>⚡ ${se.title}</span>`, msg, [], `<button type="button" class="btn primary btn-sm" id="btnStageNext">次へ ▶</button>`, () => { $('btnStageNext').onclick = advanceDay; }, advanceDay);
+                }
               });
             }
           );
