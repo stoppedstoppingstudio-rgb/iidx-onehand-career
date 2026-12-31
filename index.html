@@ -2447,7 +2447,7 @@
     '「体育会系」は練習の疲労が少なく、休養でよく回復するらしい。',
     '「研究家」は新運指を思いつきやすく、研究テーマが伸びるらしい。',
     '「酒好き」はゲーセンや外出時の飲み会イベントが起こりやすいらしい。',
-    '背景（白アイコン）は11％の確率で全19種から1つだけ持っていることがある。',
+    '背景（白アイコン）は18％の確率で全19種から1つだけ持っていることがある。',
     '「タイピング勢」「手先が器用」「リズム隊出身」などは少しだけ得意分野に補正があるらしい。',
     '「早起き習慣」「ストレッチ好き」「自宅環境勢」は休養や家練習でじわりと効いてくるらしい。',
     '「元吹奏楽部」「集中力の鬼」「勝負師気質」「几帳面」は本番や成長をさりげなく後押ししてくれるらしい。',
@@ -2480,7 +2480,11 @@
     '疲労が65以上溜まっている日は練習の効果が薄いかもしれない。',
     '願いをかなえてくれる魔神がいるらしいが・・・',
     '29週目は少し無理をしてもいいかもしれない。',
-    '北斗特化型は著しく皆伝突破率が低いらしい。'
+    '北斗特化型は著しく皆伝突破率が低いらしい。',
+    '初期能力1位は若者、若いと成長が早いね',
+    '初期能力2位は体育会系、疲労管理が楽になるかも',
+    '初期能力3位は書道家、凛とした姿勢、そのフォームの真価はいかに',
+    'たまに初期状態で運指が多いDJがいるらしい'
   ];
 
   const DJ_NAMES = ['DJ SORA','DJ REN','DJ YUKI','DJ KOMA','DJ HINA','DJ RIKU','DJ TORA','DJ MIKA','DJ KENTO','DJ AOI','DJ SHIN','DJ HARU','DJ NAOKI','DJ RINA','DJ KOU','DJ YUTO','DJ REI','DJ TAKA'];
@@ -2725,8 +2729,8 @@
     const pick = arr => arr[Math.floor(rng() * arr.length)];
     const rand = (lo, hi) => lo + rng() * (hi - lo);
 
-    // Single non-overlapping background roll: 11% chance -> pick 1 uniformly (includes 酒好き)
-    const backgrounds = rng() < 0.11 ? [pick(BACKGROUNDS)] : [];
+    // Single non-overlapping background roll: 18% chance -> pick 1 uniformly (includes 酒好き)
+    const backgrounds = rng() < 0.18 ? [pick(BACKGROUNDS)] : [];
     const hiddenAlcoholic = backgrounds.includes('酒好き');
     const hiddenFingerAffinity = generateFingerAffinity(rng);
 
@@ -3863,8 +3867,8 @@
       }
     }
     const upgradedMsgs = [];
-    // ① 毎週末: 青 or 黄特性のランダムランクアップ抽選 (5%当選 -> 80% 1個 / 15% 2個 / 5% 3個、同特性の2段階UPなし)
-    if (rng() < 0.05) {
+    // ① 毎週末: 青 or 黄特性のランダムランクアップ抽選 (6.5%当選 -> 80% 1個 / 15% 2個 / 5% 3個、同特性の2段階UPなし)
+    if (rng() < 0.065) {
       const rCnt = rng();
       const cnt = rCnt < 0.80 ? 1 : rCnt < 0.95 ? 2 : 3;
       upgradedMsgs.push(...upgradeDistinctAbilities(trainee, ['pos', 'var'], cnt, rng));
