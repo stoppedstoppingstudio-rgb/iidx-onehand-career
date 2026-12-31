@@ -1823,6 +1823,41 @@
       }
       return out;
     },
+    async _fsCountTier(tier) {
+      const c = loadFbConfig();
+      const body = {
+        structuredAggregationQuery: {
+          structuredQuery: {
+            from: [{ collectionId: 'iidx_rankings' }],
+            where: {
+              fieldFilter: {
+                field: { fieldPath: 'tier' },
+                op: 'EQUAL',
+                value: { integerValue: String(tier) }
+              }
+            }
+          },
+          aggregations: [{ alias: 'cnt', count: {} }]
+        }
+      };
+      const res = await fetch(`${this._fsRoot()}:runAggregationQuery?key=${encodeURIComponent(c.apiKey)}`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      const hit = Array.isArray(data) ? data.find(x => x && x.result && x.result.aggregateFields) : null;
+      return hit && hit.result.aggregateFields.cnt ? Math.max(0, Math.round(Number(hit.result.aggregateFields.cnt.integerValue) || 0)) : 0;
+    },
+    async getDanCounts() {
+      if (this.isCloud() && typeof fetch === 'function') {
+        try {
+          const tiers = [5, 4, 3, 2, 1];
+          const vals = await Promise.all(tiers.map(t => this._fsCountTier(t)));
+          return { '皆伝': vals[0], '十段': vals[1], '九段': vals[2], '七段': vals[3], '六段': vals[4] };
+        } catch (_) {}
+      }
+      return null;
+    },
     async _fsSet(col, id, obj) {
       const c = loadFbConfig(), fields = {}; for (const [k, v] of Object.entries(obj)) fields[k] = toFsValue(v);
       const res = await fetch(`${this._fsBase(col)}/${encodeURIComponent(id)}?key=${encodeURIComponent(c.apiKey)}`, { method:'PATCH', headers:{'Content-Type':'application/json'}, body:JSON.stringify({fields}) });
@@ -5720,14 +5755,18 @@
     const box = $('rankContent');
     box.innerHTML = `<div style="color:var(--muted);padding:16px;text-align:center;">読み込み中…</div>`;
     if (tab === 'rankings') {
-      const [rows, plays] = await Promise.all([StorageAdapter.getRankings(), StorageAdapter.getPlayCount()]);
+      const [rows, plays, cloudCounts] = await Promise.all([StorageAdapter.getRankings(), StorageAdapter.getPlayCount(), StorageAdapter.getDanCounts()]);
       const playTxt = `🎮 累計プレイ: ${Number(plays || 0).toLocaleString('ja-JP')}回`;
       if ($('rankPlayCount')) $('rankPlayCount').textContent = playTxt;
       if ($('titlePlayCount')) $('titlePlayCount').textContent = playTxt;
-      const counts = { '皆伝': 0, '十段': 0, '九段': 0, '七段': 0, '六段': 0 };
-      for (const r of rows) { if (counts[r.danLabel] !== undefined) counts[r.danLabel]++; }
+      const counts = cloudCounts ? { ...cloudCounts } : { '皆伝': 0, '十段': 0, '九段': 0, '七段': 0, '六段': 0 };
+      if (!cloudCounts) {
+        for (const r of rows) { if (counts[r.danLabel] !== undefined) counts[r.danLabel]++; }
+      }
       const srcNote = StorageAdapter._lastRankSource === 'cloud'
-        ? `<span style="font-size:11px;color:#15803d;font-weight:800;">● みんなの結果（上位100件表示）</span>`
+        ? (cloudCounts
+            ? `<span style="font-size:11px;color:#15803d;font-weight:800;">● みんなの結果（段位分布：全件集計 / 順位表：上位100件）</span>`
+            : `<span style="font-size:11px;color:#15803d;font-weight:800;">● みんなの結果（上位100件表示）</span>`)
         : `<span style="font-size:11px;color:#b45309;font-weight:800;">● オフライン（この端末の記録）</span>`;
       const summaryBar = `
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
